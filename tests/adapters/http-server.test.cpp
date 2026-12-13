@@ -1,6 +1,6 @@
 // Real-socket tests for the Portus-backed listener (src/adapters/http/http-server.hpp), the
-// C++ replacement of node-server.ts, plus the hook-auth.test.ts cases
-// `node server hook intake without a token` (with a minimal router instead of createApp).
+// C++ replacement of node-server.ts (no TS test file of its own: node-server was exercised
+// through hook-auth.test.ts and the parity harness).
 #include <doctest/doctest.h>
 
 #include <atomic>
@@ -14,12 +14,13 @@
 #include "adapters/http/hook-auth.hpp"
 #include "adapters/http/http-server.hpp"
 #include "adapters/http/responses.hpp"
-#include "portus/http_message.hpp"
+#include "adapters/raw-http.hpp"
 #include "portus/socket.hpp"
 
 using namespace conflux;
 using namespace conflux::adapters;
 using namespace conflux::adapters::http;
+using namespace conflux::test_http;
 
 namespace {
 
@@ -29,60 +30,6 @@ const config::Env BASE_ENV{{"CONFLUX_DATA_DIR", "data"},
                            {"CONFLUX_CC_TIMEOUT_MS", "5000"},
                            {"CONCORDIA_URL", "http://localhost:11111"}};
 
-/** Host / Origin values are those of the configured port (4350), whatever port the test binds. */
-const std::string HOST = "127.0.0.1:4350";
-
-struct RawResponse {
-  int status = 0;
-  portus::Headers headers;
-  std::string body;
-};
-
-/** One exchange over a fresh connection: writes `bytes`, reads until the server closes. */
-RawResponse roundTrip(int port, const std::string& bytes, const std::string& address = "127.0.0.1") {
-  const portus::socket_t fd = portus::connect_tcp(address, port, 5000);
-  std::size_t sent = 0;
-  while (sent < bytes.size()) {
-    const long n = portus::socket_send(fd, bytes.data() + sent, bytes.size() - sent);
-    if (n > 0) {
-      sent += static_cast<std::size_t>(n);
-    } else if (n < 0 && portus::last_error_would_block()) {
-      if (portus::wait_socket(fd, portus::kWrite, 5000) == 0) break;
-    } else {
-      break;  // the server answered early and closed
-    }
-  }
-  std::string in;
-  const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
-  char buf[16384];
-  while (std::chrono::steady_clock::now() < deadline) {
-    const long n = portus::socket_recv(fd, buf, sizeof buf);
-    if (n > 0) {
-      in.append(buf, static_cast<std::size_t>(n));
-    } else if (n < 0 && portus::last_error_would_block()) {
-      portus::wait_socket(fd, portus::kRead, 200);
-    } else {
-      break;
-    }
-  }
-  portus::close_socket(fd);
-  RawResponse out;
-  portus::ResponseHead head;
-  std::size_t consumed = 0;
-  if (portus::parse_response_head(in, 64 * 1024, head, consumed) == portus::ParseResult::Ok) {
-    out.status = head.status;
-    out.headers = head.headers;
-    out.body = in.substr(consumed);
-  }
-  return out;
-}
-
-std::string request(const std::string& method, const std::string& target, const std::string& headers = "Host: " + HOST + "\r\n",
-                    const std::string& body = "") {
-  std::string out = method + " " + target + " HTTP/1.1\r\n" + headers + "Connection: close\r\n";
-  if (!body.empty() || method == "POST" || method == "PUT") out += "Content-Length: " + std::to_string(body.size()) + "\r\n";
-  return out + "\r\n" + body;
-}
 
 Json bodyJson(const RawResponse& r) { return Json::parse(r.body); }
 
@@ -309,50 +256,5 @@ TEST_SUITE("http server (Portus)") {
     const auto res = roundTrip(port, request("GET", "/echo/v6", "Host: [::1]:4350\r\n"), "::1");
     REQUIRE(res.status == 200);
     CHECK(bodyJson(res)["remoteAddress"] == "::1");
-  }
-}
-
-// ---- hook-auth.test.ts: node server hook intake without a token ----
-// createApp and the proposal use case are not ported yet: the route below runs the same
-// checkHookToken as the hook routes and answers 201 when admitted, so the transport, Host /
-// Origin guard and loopback detection are what is exercised.
-
-namespace {
-
-const std::string PROPOSAL = R"({"projectCode":"KD","proposalId":"gen5-1","title":"Gen5","summary":"from Concordia","origin":"ai","evidence":[]})";
-
-template <class Run>
-void withHookServer(const std::string& mode, Run run) {
-  auto env = BASE_ENV;
-  env["CONFLUX_MODE"] = mode;
-  const config::ConfluxConfig config = config::loadConfig(env);
-  Router router;
-  const HookAccess access{std::nullopt, config.mode};
-  router.add("POST", "/api/hooks/proposals", [access](const HttpRequest& req, const RouteParams&) {
-    if (auto refusal = checkHookToken(req, access)) return *refusal;
-    return jsonResponse(201, Json::parse(req.body));
-  });
-  HttpServer server(std::move(router), config.access, [](std::exception_ptr) {});
-  run(server.start(0, "127.0.0.1"));
-}
-
-int postProposal(int port, const std::string& extraHeaders) {
-  return roundTrip(port, request("POST", "/api/hooks/proposals", "Content-Type: application/json\r\n" + extraHeaders, PROPOSAL)).status;
-}
-
-}  // namespace
-
-TEST_SUITE("node server hook intake without a token") {
-  TEST_CASE("solo: accepts a loopback proposal with no token while the Host / Origin guard still applies") {
-    withHookServer("solo", [](int port) {
-      CHECK(postProposal(port, "Host: 127.0.0.1:4350\r\n") == 201);
-      CHECK(postProposal(port, "Host: 127.0.0.1:4350\r\nAuthorization: Bearer stray\r\n") == 401);
-      CHECK(postProposal(port, "Host: rebind.evil.test\r\n") == 403);
-      CHECK(postProposal(port, "Host: 127.0.0.1:4350\r\nOrigin: https://evil.test\r\n") == 403);
-    });
-  }
-
-  TEST_CASE("org: refuses the same loopback proposal with 503") {
-    withHookServer("org", [](int port) { CHECK(postProposal(port, "Host: 127.0.0.1:4350\r\n") == 503); });
   }
 }
