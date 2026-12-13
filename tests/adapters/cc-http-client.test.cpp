@@ -142,6 +142,6 @@ TEST_SUITE("cc http client") {
     CHECK(detailOf(Json::array({"x"})) == "no detail");
     std::string longText;
     for (int i = 0; i < 250; ++i) longText += "あ";
-    CHECK(detailOf(Json(longText)).size() == 200 * 3);
+    CHECK(detailOf(Json(longText)).size() == 600u);
   }
 }

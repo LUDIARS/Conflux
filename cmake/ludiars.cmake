@@ -1,11 +1,15 @@
 # LUDIARS libraries, as git submodules (`git submodule update --init`):
 #   lib/Lorica  — hardening (lorica_harden_target), Lorica::boundary
 #   lib/Portus  — C++ edition in lib/Portus/cpp (portus::portus). Needs OpenSSL 3.x dev files.
-# Nothing is fetched at build time. An installed Lorica package (find_package) is used when
-# present; otherwise the submodule is built in-tree.
+# Nothing is fetched at build time. By default the Lorica submodule is built in-tree; set
+# CONFLUX_SYSTEM_LORICA=ON to use an installed Lorica package instead.
 
-find_package(Lorica 0.1 CONFIG QUIET)
-if(NOT Lorica_FOUND)
+option(CONFLUX_SYSTEM_LORICA "Use an installed Lorica CMake package instead of lib/Lorica" OFF)
+if(CONFLUX_SYSTEM_LORICA)
+  find_package(Lorica 0.1 CONFIG REQUIRED)
+else()
+  # Never probe with find_package here: the redirect below would answer it on the next
+  # configure and the in-tree Lorica (and lorica_harden_target) would be skipped.
   if(NOT EXISTS ${CMAKE_SOURCE_DIR}/lib/Lorica/CMakeLists.txt)
     message(FATAL_ERROR "lib/Lorica is missing: run `git submodule update --init`")
   endif()
