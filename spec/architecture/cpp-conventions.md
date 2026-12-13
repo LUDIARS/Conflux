@@ -1,0 +1,67 @@
+# C++ 実装規約 (CF-DESIGN-001 補足)
+
+Conflux は TypeScript から C++20 へ移植した。層構成・ドメイン境界・不変条件は
+[overview.md](overview.md) のまま変えない。この文書は TS の書き方を C++ でどう表すかの正本。
+
+## ビルド
+
+- CMake 3.20+ / C++20。`cmake -S . -B build && cmake --build build && ctest --test-dir build`。
+- 依存はヘッダのみの 3 つを sha256 固定で取得する ([cmake/deps.cmake](../../cmake/deps.cmake)):
+  nlohmann/json 3.12.0、cpp-httplib 0.26.0、doctest 2.4.12 (テストのみ)。
+  オフラインでは `-DCONFLUX_THIRDPARTY_DIR=<dir>` に同じ 3 ファイルを置く。
+- `src/**/*.cpp` (main.cpp を除く) は自動で `conflux_core` ライブラリに入り、`tests/**/*.cpp` は
+  `conflux_tests` に入る。ファイルを足しても CMakeLists.txt の編集は要らない (再 configure は要る)。
+- Windows (MSVC, `/utf-8`) と Linux (g++ 13 / clang) の両方で通すこと。POSIX 専用 API を直接使わない。
+
+## ファイルと名前
+
+- ファイルは TS と同じ場所・同じ kebab-case 名で `.hpp` (宣言・型・小さな inline) と `.cpp` (実装) に分ける。
+  例: `src/evolution-streams/domain/flow-rules.ts` → `flow-rules.hpp` + `flow-rules.cpp`。
+  型だけのファイル (model.ts, ports.ts) は `.hpp` のみでよい。
+- include はプロジェクトルート `src/` 起点: `#include "evolution-streams/domain/model.hpp"`。
+- 名前空間はドメインごと: `conflux::evolution_streams`, `conflux::play_feedback`,
+  `conflux::adoption_decisions`, `conflux::project_workspaces`, `conflux::implementation_requests`,
+  `conflux::playable_results`, `conflux::flow_isolation`, `conflux::cc_management_feed`,
+  adapter は `conflux::adapters` (配下で `conflux::adapters::http` / `::cc` / `::config` / `::html` も可)。
+  共有カーネルは `conflux`。
+- 識別子は TS と同じ綴りを保つ (追跡性のため): 型は PascalCase、関数・メンバは camelCase
+  (`planVariant`, `projectCode`)。Augur 契約の `symbol` もこの名前で引く。定数は TS どおり UPPER_SNAKE。
+
+## 型の対応
+
+| TS | C++ |
+|---|---|
+| `interface X { readonly a: string; readonly b?: number }` | `struct X { std::string a; std::optional<double> b; };` (readonly は付けない、値型) |
+| 文字列リテラルの union `'a' \| 'b'` | `enum class` + `CONFLUX_ENUM_STRINGS` (shared/json.hpp)。JSON は元の綴り。`toString(e)` / `parseEnum<E>(s)` |
+| 判別 union (`kind` / `state` / `status` で分岐) | `std::variant<A, B, ...>` (各選択肢は struct)。JSON は判別キー付きの元の形 |
+| `readonly T[]` | `std::vector<T>` |
+| `Record<string, T>` | `std::map<std::string, T>` |
+| `number` | 件数・連番・バイト数など整数の意味のもの: `std::int64_t` / `int`。それ以外 (評価値・比率): `double` を `jsonNumber()` で書く |
+| `string \| undefined` 引数 | `std::optional<std::string>` |
+| `Result<T>` | `conflux::Result<T>` (shared/result.hpp)。`return fail("code", "msg");` / `return value;`。値なしは `Result<Unit>` |
+| `ExternalOutcome<T>` | `conflux::ExternalOutcome<T>` = `std::variant<Accepted<T>, Rejected, NotConnected, UnknownOutcome>`。`{accepted: true}` は `AcceptedTrue` |
+| `Clock` / `IdGenerator` | `conflux::Clock&` / `conflux::IdGenerator&` (shared/runtime.hpp)。時刻は ISO 文字列のまま |
+| `RecordStore<T>` | `std::shared_ptr<conflux::RecordStore<T>>` (shared/record-store.hpp)。返り値はコピー |
+| `serialByKey(scope, key, fn)` | 各ストア/用途ごとの `conflux::KeyedSerializer` (shared/serial-by-key.hpp) の `run(key, fn)` |
+| port (interface) | 純粋仮想クラス (`virtual ~X() = default;`)。`Promise<T>` は外して同期の戻り値 `T` |
+| `Promise` / `async` | 同期呼び出しにする。HTTP サーバはスレッドプールで要求ごとに並行し、共有状態は Database の mutex と KeyedSerializer が守る |
+| throw (想定外のみ) | `std::runtime_error` / `std::logic_error`。想定内の拒否は必ず `Result` で返す |
+
+## JSON
+
+- `conflux::Json` = `nlohmann::ordered_json`。各レコード型と値型に ADL の
+  `void to_json(Json&, const T&)` / `void from_json(const Json&, T&)` を同じ名前空間に書く。
+  キー名・順序・省略の仕方は TS の型宣言どおりにする。既存の `data/conflux-state.json` (TS 版が書いたもの)
+  をそのまま読めて、書き戻しても同じ形になることが要件。
+- optional は「無ければキー自体を書かない」(`putOpt`)、読むときは欠落と null を無しとみなす (`getOpt`)。
+  必須キーは `getReq` (欠落は例外)。
+- 小数になりうる数値は `jsonNumber()` で書き、`4` が `4.0` にならないようにする。
+- API 応答の JSON も同じ `to_json` を使う (TS の `JSON.stringify(record)` と同じ形)。
+
+## テスト
+
+- doctest。TS の `tests/<domain>/<name>.test.ts` は `tests/<domain>/<name>.test.cpp` に 1 対 1 で移す。
+  `describe`/`it` は `TEST_SUITE`/`TEST_CASE` に、`assert.equal`/`deepEqual` は `CHECK`/`REQUIRE` に。
+  テストの意図 (何を検証するか) と名前 (文言) は変えない。テストを減らさない。
+- 共通の偽物・種データは `tests/support/fixtures.hpp|cpp`, `tests/support/seed.hpp|cpp`。
+- doctest の main は `tests/test-main.cpp` だけが持つ。
