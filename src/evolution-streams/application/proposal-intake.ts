@@ -7,6 +7,7 @@ import type { RecordStore } from '../../shared/record-store.ts';
 import { type Result } from '../../shared/result.ts';
 import { serialByKey } from '../../shared/serial-by-key.ts';
 import { planProposal, type ProposalDraft, type ProposalPlan } from '../domain/proposal-rules.ts';
+import { tideStatus, type Tide } from '../domain/model.ts';
 import type { FlowDeps } from './flow-use-cases.ts';
 
 type ProposalDeps = FlowDeps & { readonly decisions: RecordStore<AdoptionDecision> };
@@ -24,7 +25,7 @@ export async function receiveProposal(deps: ProposalDeps, draft: ProposalDraft):
     const variantSlug = `p-${createHash('sha256').update(draft.proposalId).digest('hex').slice(0, 38)}`;
     const planned = planProposal({
       draft, tides, variants, variantSlug,
-      activeCount: countActiveVariants(variants, decisions),
+      activeCount: countActiveVariants(variants, decisions, tides),
       limit: (workspace.value.autonomousAdoption ?? DEFAULT_AUTONOMOUS_ADOPTION).maxActiveVariants,
       tideStamp: { id: deps.ids.next('tide'), at },
       variantStamp: { id: deps.ids.next('variant'), at },
@@ -36,12 +37,19 @@ export async function receiveProposal(deps: ProposalDeps, draft: ProposalDraft):
   });
 }
 
+/**
+ * Variants without a decision, or held, count against the capacity. Variants of a closed tide do
+ * not: the tide was judged to have no prospect, so its variants no longer compete for a slot.
+ */
 export function countActiveVariants(
-  variants: readonly { readonly id: string }[],
+  variants: readonly { readonly id: string; readonly tideId: string }[],
   decisions: readonly AdoptionDecision[],
+  tides: readonly Pick<Tide, 'id' | 'status'>[],
 ): number {
   const effective = effectiveDecisions(decisions);
-  return variants.filter(({ id }) => {
+  const closed = new Set(tides.filter((tide) => tideStatus(tide) === 'closed').map((tide) => tide.id));
+  return variants.filter(({ id, tideId }) => {
+    if (closed.has(tideId)) return false;
     const decision = effective.get(id);
     return !decision || decision.verdict === 'held';
   }).length;

@@ -26,7 +26,8 @@ export function renderDetailPane(o: ProjectOverview, state: ProjectViewState, co
   const tabLabel = DETAIL_TABS.find((t) => t.id === state.tab)?.label ?? '';
   return `<section class="pane pane-detail" id="detail" aria-labelledby="detail-title">${back}
 <div class="detail-head">
-<p class="crumb muted"><span class="badge">潮流</span> ${esc(d.tide.title)}</p>
+<p class="crumb muted"><span class="badge">潮流</span> ${esc(d.tide.title)}${d.tide.status === 'closed' ? ' <span class="badge closed-badge">閉じた潮流</span>' : ''}</p>
+${d.tide.status === 'closed' && d.tide.closure ? `<p class="banner warn" role="note">この潮流は閉じています。理由: ${esc(d.tide.closure.reason)} (${esc(d.tide.closure.closedBy)})</p>` : ''}
 <h2 id="detail-title">${esc(d.variant.title)}</h2>
 <p class="branch"><code>${esc(branch)}</code></p>
 <p class="muted">成果物: ${esc(describeTargetState(d.result.target))}</p>

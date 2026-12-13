@@ -6,7 +6,14 @@ import { buildWebAccess, type WebAccess, WebAccessError } from './web-access.ts'
  * Cc routes that Cc has not defined yet stay undefined and their adapters report
  * "not connected" instead of guessing a path.
  */
+/**
+ * Operating mode (neco 2026-12-13). `solo` = personal product on this PC: hook intake may
+ * run without a token for loopback callers. `org` = API keys / tokens are required.
+ */
+export type ConfluxMode = 'solo' | 'org';
+
 export interface ConfluxConfig {
+  readonly mode: ConfluxMode;
   readonly dataDir: string;
   readonly host: string;
   readonly port: number;
@@ -74,7 +81,14 @@ function asConfigError<T>(read: () => T): T {
   }
 }
 
+function operatingMode(env: Readonly<Record<string, string | undefined>>): ConfluxMode {
+  const v = optional(env, 'CONFLUX_MODE') ?? 'org';
+  if (v !== 'solo' && v !== 'org') throw new ConfigError('CONFLUX_MODE must be solo or org');
+  return v;
+}
+
 export function loadConfig(env: Readonly<Record<string, string | undefined>>): ConfluxConfig {
+  const mode = operatingMode(env);
   const ccBaseUrl = asConfigError(() => resolveCcBaseUrl(env));
   const port = integer(env, 'CONFLUX_PORT', 1, 65535);
   const spawn = routePath(env, 'CONFLUX_CC_SPAWN_PATH');
@@ -87,6 +101,7 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): C
   const hookToken = optional(env, 'CONFLUX_HOOK_TOKEN');
   if (hookToken !== undefined && hookToken.length < 32) throw new ConfigError('CONFLUX_HOOK_TOKEN must be at least 32 characters');
   return {
+    mode,
     dataDir: required(env, 'CONFLUX_DATA_DIR'),
     host: loopbackHost(env),
     port,

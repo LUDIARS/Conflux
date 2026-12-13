@@ -9,7 +9,7 @@ import augurContract_36b3ee98 from '../../../contracts/project-flow-graph.contra
  */
 export type GraphNode =
   | { readonly kind: 'official'; readonly id: string; readonly label: string }
-  | { readonly kind: 'tide'; readonly id: string; readonly label: string; readonly concept: string }
+  | { readonly kind: 'tide'; readonly id: string; readonly label: string; readonly concept: string; readonly closed?: boolean }
   | {
       readonly kind: 'variant';
       readonly id: string;
@@ -52,7 +52,7 @@ export function projectFlowGraph(input: {
   const edges: GraphEdge[] = [];
 
   for (const tide of input.tides) {
-    nodes.push({ kind: 'tide', id: tide.id, label: tide.title, concept: tide.concept });
+    nodes.push({ kind: 'tide', id: tide.id, label: tide.title, concept: tide.concept, ...(tide.status === 'closed' ? { closed: true } : {}) });
   }
   for (const variant of input.variants) {
     const tide = tideById.get(variant.tideId);

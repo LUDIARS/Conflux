@@ -14,7 +14,7 @@ import type { RecordStore } from '../../shared/record-store.ts';
 import { ok, type Result } from '../../shared/result.ts';
 import { projectFlowGraph, type FlowGraph, type IntegrationMark } from '../domain/flow-graph.ts';
 import { targetCommitOf } from '../domain/flow-rules.ts';
-import type { Revision, Tide, Variant } from '../domain/model.ts';
+import { withTideStatus, type Revision, type Tide, type TideStatus, type Variant } from '../domain/model.ts';
 
 export interface OverviewDeps {
   readonly workspaces: RecordStore<ProjectWorkspace>;
@@ -31,9 +31,12 @@ export interface OverviewDeps {
   readonly deployments: RecordStore<Deployment>;
 }
 
+/** Tide as shown to readers: legacy rows without a status read as open. */
+export type TideView = Tide & { readonly status: TideStatus };
+
 export interface VariantDetail {
   readonly variant: Variant;
-  readonly tide: Tide;
+  readonly tide: TideView;
   readonly revisions: readonly Revision[];
   readonly threads: readonly CommentThread[];
   readonly traces: readonly CommentTrace[];
@@ -48,7 +51,7 @@ export interface VariantDetail {
 
 export interface ProjectOverview {
   readonly workspace: ProjectWorkspace;
-  readonly tides: readonly Tide[];
+  readonly tides: readonly TideView[];
   readonly variants: readonly Variant[];
   readonly graph: FlowGraph;
   readonly official: readonly { readonly decision: AdoptionDecision; readonly integrationLabel: string }[];
@@ -68,7 +71,7 @@ export async function loadProjectOverview(
 ): Promise<Result<ProjectOverview>> {
   const ws = await requireWorkspace(deps.workspaces, projectCode);
   if (!ws.ok) return ws;
-  const [tides, variants, revisions, comments, ratings, decisions, requests, selections, builds, artifacts, deployments] = await Promise.all([
+  const [storedTides, variants, revisions, comments, ratings, decisions, requests, selections, builds, artifacts, deployments] = await Promise.all([
     deps.tides.listByProject(projectCode),
     deps.variants.listByProject(projectCode),
     deps.revisions.listByProject(projectCode),
@@ -81,6 +84,7 @@ export async function loadProjectOverview(
     deps.artifacts.listByProject(projectCode),
     deps.deployments.listByProject(projectCode),
   ]);
+  const tides = storedTides.map(withTideStatus);
   const adopted = officialLineage(decisions);
   const graph = projectFlowGraph({
     tides,

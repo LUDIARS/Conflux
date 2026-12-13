@@ -10,7 +10,7 @@ import type { Router } from '../router.ts';
 
 export function registerAutonomousAdoptionApi(router: Router, deps: AppDeps): void {
   router.add('POST', '/api/hooks/proposals', async (req) => {
-    const denied = checkHookToken(req, deps.hookToken);
+    const denied = checkHookToken(req, deps);
     if (denied) return denied;
     const body = readJson(req);
     const origin = str(body, 'origin');
@@ -29,19 +29,19 @@ export function registerAutonomousAdoptionApi(router: Router, deps: AppDeps): vo
   });
 
   router.add('PUT', '/api/projects/:code/autonomous-adoption/policy', async (req, params) => {
-    const denied = checkHookToken(req, deps.hookToken);
+    const denied = checkHookToken(req, deps);
     if (denied) return denied;
     return resultResponse(await configureAutonomousAdoption(deps, params.code as string, readJson(req)));
   });
 
   router.add('POST', '/api/projects/:code/variants/:id/auto-evaluate', async (req, params) => {
-    const denied = checkHookToken(req, deps.hookToken);
+    const denied = checkHookToken(req, deps);
     if (denied) return denied;
     return resultResponse(await evaluateVariant(deps, params.code as string, params.id as string));
   });
 
   router.add('GET', '/api/projects/:code/autonomous-adoption', async (req, params) => {
-    const denied = checkHookToken(req, deps.hookToken);
+    const denied = checkHookToken(req, deps);
     if (denied) return denied;
     return resultResponse(await readAutonomousAdoptionStatus(deps, params.code as string));
   });

@@ -14,11 +14,13 @@ export function redirect(location: string): HttpResponse {
 }
 
 const FORBIDDEN = new Set(['forbidden', 'role_mapping_undecided', 'conflux_flow_not_enabled']);
-const CONFLICT = new Set(['duplicate_tide', 'duplicate_variant', 'rule_conflict', 'playtest_result_conflict', 'variant_capacity_reached']);
+const CONFLICT = new Set(['duplicate_tide', 'duplicate_variant', 'rule_conflict', 'playtest_result_conflict', 'variant_capacity_reached', 'tide_closed']);
+const BAD_REQUEST = new Set(['invalid_closure', 'invalid_query']);
 
 /** Maps a domain error code to an HTTP status. */
 export function statusOf(error: DomainError): number {
   if (error.code === 'unauthenticated') return 401;
+  if (BAD_REQUEST.has(error.code)) return 400;
   if (FORBIDDEN.has(error.code)) return 403;
   if (error.code.endsWith('_not_found')) return 404;
   if (CONFLICT.has(error.code)) return 409;

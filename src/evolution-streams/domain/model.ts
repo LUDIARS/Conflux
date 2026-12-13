@@ -5,13 +5,36 @@
  * - Revision (改修): one recorded change on a variant, with intent, rule diff and git reference.
  * "Flow" (流れ) is the umbrella term.
  */
+export type TideStatus = 'open' | 'closed';
+
+/** Why and by whom a tide was judged to have no prospect. Kept as first recorded (CF-TIDE-CLOSE-001). */
+export interface TideClosure {
+  readonly reason: string;
+  readonly origin: ProposalOrigin;
+  readonly closedBy: string;
+  readonly closedAt: string;
+}
+
 export interface Tide {
   readonly id: string;
   readonly projectCode: string;
   readonly slug: string;
   readonly title: string;
   readonly concept: string;
+  /** Rows stored before tides could be closed have no status; read them through `tideStatus` (open). */
+  readonly status?: TideStatus;
+  /** Present exactly when status is closed. */
+  readonly closure?: TideClosure;
   readonly createdAt: string;
+}
+
+export function tideStatus(tide: Pick<Tide, 'status'>): TideStatus {
+  return tide.status === 'closed' ? 'closed' : 'open';
+}
+
+/** Tide with its status made explicit, for responses and views (legacy rows read as open). */
+export function withTideStatus(tide: Tide): Tide & { readonly status: TideStatus } {
+  return { ...tide, status: tideStatus(tide) };
 }
 
 export interface RuleEntry {

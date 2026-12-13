@@ -73,7 +73,7 @@
     { "source": "contracts/describe-health.contract.ts", "tests": ["tests/adapters/service-operation.test.ts"], "contracts": ["C-18"] },
     { "source": "src/adapters/http/host-matching.ts", "tests": ["tests/adapters/service-operation.test.ts"], "contracts": [] },
     { "source": "src/cc-management-feed/domain/signal-rules.ts", "tests": ["tests/cc-management-feed/signal-rules.test.ts", "tests/cc-management-feed/outcome-signals.test.ts"], "contracts": [] },
-    { "source": "src/cc-management-feed/domain/outcome-signals.ts", "tests": ["tests/cc-management-feed/outcome-signals.test.ts", "tests/cc-management-feed/outcome-intake.test.ts"], "contracts": ["C-19", "C-20", "C-21"] },
+    { "source": "src/cc-management-feed/domain/outcome-signals.ts", "tests": ["tests/cc-management-feed/outcome-signals.test.ts", "tests/cc-management-feed/outcome-intake.test.ts"], "contracts": ["C-19", "C-20", "C-21", "C-26"] },
     { "source": "src/cc-management-feed/application/signal-use-cases.ts", "tests": ["tests/cc-management-feed/signal-use-cases.test.ts", "tests/cc-management-feed/outcome-intake.test.ts"], "contracts": [] },
     { "source": "src/playable-results/application/playtest-use-case.ts", "tests": ["tests/cc-management-feed/outcome-intake.test.ts"], "contracts": [] },
     { "source": "src/shared/serial-by-key.ts", "tests": ["tests/cc-management-feed/outcome-intake.test.ts"], "contracts": [] },
@@ -85,6 +85,16 @@
     { "source": "src/evolution-streams/domain/proposal-rules.ts", "tests": ["tests/adapters/autonomous-adoption-api.test.ts"], "contracts": ["C-22"] },
     { "source": "src/adoption-decisions/domain/auto-adoption-rules.ts", "tests": ["tests/adoption-decisions/auto-adoption-rules.test.ts"], "contracts": ["C-23"] },
     { "source": "src/adoption-decisions/domain/auto-decision.ts", "tests": ["tests/adapters/autonomous-adoption-api.test.ts"], "contracts": ["C-24"] },
-    { "source": "src/adoption-decisions/application/auto-evaluate.ts", "tests": ["tests/adapters/autonomous-adoption-api.test.ts"], "contracts": [] }
+    { "source": "src/adoption-decisions/application/auto-evaluate.ts", "tests": ["tests/adapters/autonomous-adoption-api.test.ts"], "contracts": [] },
+    { "source": "src/evolution-streams/domain/tide-closure.ts", "tests": ["tests/evolution-streams/tide-closure.test.ts"], "contracts": ["C-25"] },
+    { "source": "src/evolution-streams/application/tide-closure.ts", "tests": ["tests/adapters/tide-api.test.ts"], "contracts": [] },
+    { "source": "contracts/plan-tide-closure.contract.ts", "tests": ["tests/evolution-streams/tide-closure.test.ts"], "contracts": ["C-25"] },
+    { "source": "contracts/tide-closed-signal.contract.ts", "tests": ["tests/cc-management-feed/outcome-signals.test.ts"], "contracts": ["C-26"] },
+    { "source": "src/adoption-decisions/domain/top-rated.ts", "tests": ["tests/adoption-decisions/top-rated.test.ts"], "contracts": ["C-27"] },
+    { "source": "contracts/rank-top-rated.contract.ts", "tests": ["tests/adoption-decisions/top-rated.test.ts"], "contracts": ["C-27"] },
+    { "source": "src/adoption-decisions/application/top-rated-variants.ts", "tests": ["tests/adapters/tide-api.test.ts"], "contracts": [] },
+    { "source": "src/adapters/http/api/tide-api.ts", "tests": ["tests/adapters/tide-api.test.ts"], "contracts": [] },
+    { "source": "src/adapters/http/html/top-rated-page.ts", "tests": ["tests/adapters/tide-api.test.ts"], "contracts": [] },
+    { "source": "src/evolution-streams/application/proposal-intake.ts", "tests": ["tests/adapters/tide-api.test.ts", "tests/adapters/autonomous-adoption-api.test.ts"], "contracts": [] }
   ]
 }

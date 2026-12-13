@@ -19,7 +19,7 @@
 
 `src/playable-results/domain/{model,build-requests,build-events,result-status,deploy-authorization}.ts`、
 `ports.ts`、`application/{build-use-cases,deploy-use-cases,flow-trigger}.ts`。
-フック受信: `POST /api/hooks/build-events` (Bearer `CONFLUX_HOOK_TOKEN` 必須、未設定なら 503)。
+フック受信: `POST /api/hooks/build-events` (設定時は Bearer `CONFLUX_HOOK_TOKEN` 必須。未設定時、組織モードは 503、ソロモードは loopback のトークン無し要求だけ受け、それ以外は 503。[認証](../architecture/cc-integration.md#認証))。
 テスト: `tests/playable-results/*.test.ts`。
 
 ## 試遊結果の受信

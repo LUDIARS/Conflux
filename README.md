@@ -25,7 +25,8 @@ worktree や `npm start` の直接起動はしない。運用の詳細は
 | `CONFLUX_CC_SPAWN_PATH` / `CONFLUX_CC_SPAWN_LOOKUP_PATH` | | Cc の Cf spawn / 照会経路 (Cc 側未定義。未設定なら未接続) |
 | `CONFLUX_CC_BUILD_PATH` | | Cc のビルド要求経路 (同上) |
 | `CONFLUX_CC_IDENTITY_PATH` | | Cc の本人/役職照会経路 (未設定ならデプロイ不可) |
-| `CONFLUX_HOOK_TOKEN` | | Cc フックの共有鍵 (32 文字以上。secret なので catalog に置かない。未設定ならフック受信を 503) |
+| `CONFLUX_MODE` | | 運用モード `solo` (ソロモード、個人プロダクト) / `org` (組織モード、API キー・トークン前提)。既定 `org`、それ以外の値は起動エラー。今は catalog で `solo` |
+| `CONFLUX_HOOK_TOKEN` | | Cc フックの共有鍵 (32 文字以上。secret なので catalog に置かない)。未設定時、組織モードはフック受信を 503、ソロモードは loopback からのトークン無し要求だけ受けそれ以外は 503 |
 | `LUDIARS_ALLOWED_HOSTS` | | Excubitor 共通の追加許可 Host (先頭ドットで親ドメインとサブドメイン) |
 | `CONFLUX_VIEWER_ORIGINS` | | 追加で許可する Origin の完全一致リスト (既定は空) |
 

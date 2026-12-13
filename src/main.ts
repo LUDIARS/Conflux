@@ -37,7 +37,7 @@ async function main(): Promise<void> {
       deployTarget: new UnconfiguredDeployGateway(),
       managementEvents: new HttpCcManagementEventsGateway(client, config.ccManagementEventsPath),
     },
-    { clock: systemClock, ids: uuidIds, hookToken: config.hookToken },
+    { clock: systemClock, ids: uuidIds, hookToken: config.hookToken, mode: config.mode },
   );
   const router = registerHealthRoute(createApp(deps), describeHealth(config, systemClock.now()));
   const server = createNodeServer(router, config.access, (error) => {

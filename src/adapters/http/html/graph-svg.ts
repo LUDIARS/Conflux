@@ -11,13 +11,15 @@ const EDGE_STYLE: Readonly<Record<string, string>> = {
 };
 
 const NODE_FILL: Readonly<Record<string, string>> = { official: '#8b5cf6', tide: '#3b82f6', variant: '#22c55e' };
+const CLOSED_TIDE_FILL = '#9ca3af';
 
 /** Node text budget in em at the 12px graph font (node width 180px minus padding). */
 const LABEL_EM = 13;
 
 function subLabel(node: GraphNode): string {
   if (node.kind === 'variant') return node.mainlineBranch ?? '本流命名 未設定';
-  return node.kind === 'tide' ? '潮流' : '';
+  if (node.kind === 'tide') return node.closed ? '潮流 (閉じた)' : '潮流';
+  return '';
 }
 
 /**
@@ -55,9 +57,12 @@ export function renderGraphSvg(
   const nodes = layout.nodes
     .map(({ node, x, y }) => {
       const selected = node.kind === 'variant' && node.id === selectedVariantId;
-      const rect = `<rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="8" fill="${NODE_FILL[node.kind]}" fill-opacity="${selected ? 0.45 : 0.18}" stroke="${NODE_FILL[node.kind]}" stroke-width="${selected ? 3 : 1}"/>`;
+      // A closed tide stays on the graph (its history matters) but is drawn grey and dashed.
+      const closed = node.kind === 'tide' && node.closed === true;
+      const fill = closed ? CLOSED_TIDE_FILL : NODE_FILL[node.kind];
+      const rect = `<rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="8" fill="${fill}" fill-opacity="${selected ? 0.45 : 0.18}" stroke="${fill}" stroke-width="${selected ? 3 : 1}"${closed ? ' stroke-dasharray="5 3" data-tide-closed="true"' : ''}/>`;
       const text = `<text x="${x}" y="${y - 4}" text-anchor="middle">${esc(truncateLabel(node.label, LABEL_EM))}</text><text x="${x}" y="${y + 14}" text-anchor="middle" opacity="0.7">${esc(truncateLabel(subLabel(node), LABEL_EM + 2))}</text>`;
-      const full = 'concept' in node ? `${node.label} — ${node.concept}` : node.label;
+      const full = 'concept' in node ? `${node.label} — ${node.concept}${closed ? ' (閉じた潮流)' : ''}` : node.label;
       const body = `${rect}${text}<title>${esc(full)}</title>`;
       if (node.kind !== 'variant') return `<g>${body}</g>`;
       const name = `${tideLabel.get(node.tideId) ?? ''} / ${node.label}${selected ? ' (選択中)' : ''}`;

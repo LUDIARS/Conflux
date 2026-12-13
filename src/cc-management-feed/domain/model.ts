@@ -7,7 +7,7 @@ export type SignalOrigin = 'human' | 'ai' | 'system';
 export interface ManagementSignal {
   /** Idempotency key on the Cc side; one per stored change. */
   readonly eventKey: string;
-  readonly kind: 'comment' | 'reply' | 'ai-summary' | 'rating' | 'adoption' | 'build' | 'playtest';
+  readonly kind: 'comment' | 'reply' | 'ai-summary' | 'rating' | 'adoption' | 'build' | 'playtest' | 'tide-closed';
   readonly projectCode: string;
   readonly targetKey: string;
   readonly origin: SignalOrigin;

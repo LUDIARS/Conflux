@@ -45,6 +45,8 @@ export function planProposal(input: {
   const slug = validateSlug('対象潮流', draft.targetTide ?? 'proposals');
   if (!slug.ok) return slug;
   const previousTide = tides.find((tide) => tide.slug === slug.value);
+  // A closed tide was judged to have no prospect; only replays of its earlier proposals are answered.
+  if (previousTide?.status === 'closed') return fail('tide_closed', `潮流 ${previousTide.slug} は閉じているため提案を受け付けません`);
   const tide = previousTide ? ok(previousTide) : planTide(tides, {
     projectCode: draft.projectCode,
     slug: slug.value,

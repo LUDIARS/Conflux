@@ -19,6 +19,10 @@ export function variantTarget(variantId: string): string {
   return `variant/${variantId}`;
 }
 
+export function tideTarget(tideId: string): string {
+  return `tide/${tideId}`;
+}
+
 /**
  * AI summaries are reported as origin=ai so Cc never treats an AI's own output as a
  * new human request (CC-MGMT-INV-06).

@@ -5,6 +5,11 @@ export interface HttpRequest {
   readonly query: URLSearchParams;
   readonly headers: Readonly<Record<string, string | undefined>>;
   readonly body: string;
+  /**
+   * Peer address of the connection (e.g. `127.0.0.1`, `::1`, `::ffff:127.0.0.1`), when the
+   * transport knows it. Absent means unknown and is never treated as loopback.
+   */
+  readonly remoteAddress?: string;
 }
 
 export interface HttpResponse {

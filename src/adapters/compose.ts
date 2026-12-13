@@ -14,6 +14,7 @@ import type { CcSpawnGateway } from '../implementation-requests/ports.ts';
 import type { BuildTriggerGateway, CcIdentityGateway, DeployGateway } from '../playable-results/ports.ts';
 import type { Database } from '../shared/record-store.ts';
 import type { Clock, IdGenerator } from '../shared/runtime.ts';
+import type { ConfluxMode } from './config/load-config.ts';
 import type { AppDeps } from './http/app-deps.ts';
 
 export interface Gateways {
@@ -27,7 +28,7 @@ export interface Gateways {
 }
 
 /** Wires stores and gateways into the dependency set every use case receives. */
-export function composeDeps(db: Database, gateways: Gateways, runtime: { readonly clock: Clock; readonly ids: IdGenerator; readonly hookToken: string | undefined }): AppDeps {
+export function composeDeps(db: Database, gateways: Gateways, runtime: { readonly clock: Clock; readonly ids: IdGenerator; readonly hookToken: string | undefined; readonly mode: ConfluxMode }): AppDeps {
   return {
     workspaces: db.collection<ProjectWorkspace>('workspaces'),
     tides: db.collection<Tide>('tides'),
@@ -47,5 +48,6 @@ export function composeDeps(db: Database, gateways: Gateways, runtime: { readonl
     clock: runtime.clock,
     ids: runtime.ids,
     hookToken: runtime.hookToken,
+    mode: runtime.mode,
   };
 }

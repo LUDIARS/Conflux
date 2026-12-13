@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { buildSignal, playtestSignal } from '../../src/cc-management-feed/domain/outcome-signals.ts';
+import { buildSignal, playtestSignal, tideClosedSignal } from '../../src/cc-management-feed/domain/outcome-signals.ts';
 import { clip } from '../../src/cc-management-feed/domain/signal-rules.ts';
 import type { Build } from '../../src/playable-results/domain/model.ts';
 
@@ -31,5 +31,16 @@ describe('outcome signal mapping', () => {
     }
     assert.equal(clip(`${'a'.repeat(1998)}🎮x`), `${'a'.repeat(1998)}…`);
     assert.equal(clip(`${'a'.repeat(1998)}🎮`), `${'a'.repeat(1998)}🎮`);
+  });
+
+  it('reports a closed tide with its closure origin, name and reason (C-26)', () => {
+    const signal = tideClosedSignal({
+      id: 'tide-1', projectCode: 'KD', slug: 'rush', title: '速攻', concept: '短期決着', status: 'closed', createdAt: at,
+      closure: { reason: '面白さが\n伸びない', origin: 'ai', closedBy: 'calliope', closedAt: at },
+    });
+    assert.deepEqual(signal, {
+      eventKey: 'cf:tide-closed:tide-1', kind: 'tide-closed', projectCode: 'KD', targetKey: 'tide/tide-1',
+      origin: 'ai', summary: '潮流 速攻 (rush) を閉じました: 面白さが 伸びない (calliope)', observedAt: at,
+    });
   });
 });

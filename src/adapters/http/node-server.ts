@@ -53,6 +53,7 @@ export function createNodeServer(router: Router, access: WebAccess, onError: (er
           query: url.searchParams,
           headers,
           body: req.method === 'GET' || req.method === 'HEAD' ? '' : await readBody(req),
+          ...(req.socket.remoteAddress ? { remoteAddress: req.socket.remoteAddress } : {}),
         };
         send(res, await router.handle(request));
       } catch (error) {

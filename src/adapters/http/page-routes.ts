@@ -1,4 +1,6 @@
 import { decideAdoption } from '../../adoption-decisions/application/decision-use-cases.ts';
+import { loadTopRatedVariants } from '../../adoption-decisions/application/top-rated-variants.ts';
+import { parseTopRatedQuery } from '../../adoption-decisions/domain/top-rated.ts';
 import { createTide, createVariant, recordRevision } from '../../evolution-streams/application/flow-use-cases.ts';
 import { loadProjectOverview } from '../../evolution-streams/application/project-overview.ts';
 import type { RuleChange } from '../../evolution-streams/domain/model.ts';
@@ -15,6 +17,7 @@ import type { AppDeps } from './app-deps.ts';
 import { errorBanner, page } from './html/layout.ts';
 import { renderProjectIndex } from './html/project-index.ts';
 import { renderProjectPage } from './html/project-page.ts';
+import { renderTopRatedPage } from './html/top-rated-page.ts';
 import { parseProjectView, returnHref, type DetailTabId } from './html/view-state.ts';
 import type { HttpResponse } from './http-types.ts';
 import { formValue, parseRuleLines, readForm } from './request-parsing.ts';
@@ -64,6 +67,16 @@ export function registerPageRoutes(router: Router, deps: AppDeps): void {
     const other = state.compareId ? overview.value.variants.find((v) => v.id === state.compareId) : undefined;
     const comparison = overview.value.selected && other ? compareVariants(overview.value.selected.variant, other) : undefined;
     return htmlResponse(200, renderProjectPage(overview.value, state, comparison, req.query.get('error')));
+  });
+
+  router.add('GET', '/projects/:code/top-rated', async (req, p) => {
+    const query = parseTopRatedQuery(req.query.get('limit'), req.query.get('min_score'));
+    const view = query.ok ? await loadTopRatedVariants(deps, p.code as string, query.value) : query;
+    if (!view.ok) {
+      const body = `<main id="main" class="index">${errorBanner(view.error.message)}<p><a class="button-link" href="/">プロジェクト一覧へ</a></p></main>`;
+      return htmlResponse(statusOf(view.error), page('Conflux', body));
+    }
+    return htmlResponse(200, renderTopRatedPage(view.value));
   });
 
   router.add('POST', '/projects/:code/flow-status/refresh', async (_req, p) => back(p.code as string, undefined, await refreshFlowObservation(deps, p.code as string)));

@@ -15,6 +15,29 @@ Git ブランチの物理操作と PR 審査は所有しない。グラフは状
 - 本流ブランチ名は `BranchNamingPolicy` (プロジェクト設定) から導く。未設定なら表示・選択しない。
 - グラフは分岐辺と合流辺を保ち、木に限定しない (C-3)。
 - 亜流の「対象版」は最新のコミット付き改修のコミット (`targetCommitOf`)。
+- 潮流は `status` (`open` / `closed`) を持つ。状態の無い既存行は `open` として読む (`tideStatus`)。
+  閉じた潮流はグラフから消さず、閉じた記録 `closure` と一緒に表示する (CF-TIDE-CLOSE-001)。
+
+## 潮流を閉じる (CF-TIDE-CLOSE-001)
+
+2026-12-13 Gen5 ループ。PO 役 (Calliope) が可能性が無いと判断した潮流を閉じ、その判断を記録する。
+
+- `POST /api/projects/:code/tides/:slug/close` (フック認証。`CONFLUX_HOOK_TOKEN` 設定時は
+  `Authorization: Bearer <CONFLUX_HOOK_TOKEN>` 必須で不一致 401。未設定時、組織モードは 503、ソロモードは loopback からの
+  `Authorization` 無しの要求だけを受け、それ以外は 503。[認証](../architecture/cc-integration.md#認証))。body `{reason: string (1〜2000), origin: "human"|"ai"|"system", closedBy: string (1〜256)}`。
+- 応答 200 `{tide, closure: {reason, origin, closedBy, closedAt}, alreadyClosed: boolean}`。
+  閉じた潮流への再送も 200 で、最初の `closure` をそのまま返す (内容が違っても上書きしない。`alreadyClosed: true`)。
+- エラー: slug が `main` (予約語) または形式違反、`origin` が不正、文字列でない項目は 400 `bad_request`。
+  理由・主体の長さ違反は 400 `invalid_closure`。プロジェクト不在は 404 `project_not_found`、潮流不在は 404 `tide_not_found`。
+- 閉じることは一方向。再開する口は持たない。
+- 閉じた潮流には改善提案 (`/api/hooks/proposals`) から新しい亜流を作らず 409 `tide_closed` を返す。
+  同じ `proposalId` の再送は既存の亜流を返す ([autonomous-adoption](autonomous-adoption.md#提案受付))。
+  手動の亜流作成 (`POST /api/projects/:code/variants`) は制限しない。
+- 閉じた潮流の亜流は提案受付のアクティブ数 (`maxActiveVariants`) に数えない。
+- 保存後に Cc マネジメント変更列へ `kind=tide-closed` を積む ([cc-management-feed](cc-management-feed.md))。
+- 読み取り: `GET /api/projects/:code/tides` は `{tides: Tide[]}` を返し、各潮流に `status` と (閉じていれば) `closure` を付ける。
+  `GET /api/projects/:code/overview` の `tides` と `graph` (潮流ノードの `closed: true`) も同じ状態を出す。
+  Web UI は流れの一覧・グラフ・詳細で閉じた潮流を「閉じた潮流」と表示し、理由を添える。
 
 ## 実装
 
@@ -25,10 +48,15 @@ Git ブランチの物理操作と PR 審査は所有しない。グラフは状
 | 作成・改修規則 | `domain/flow-rules.ts` |
 | 比較 | `domain/variant-comparison.ts` |
 | グラフ投影と配置 | `domain/flow-graph.ts`, `domain/graph-layout.ts` |
+| 潮流を閉じる | `domain/tide-closure.ts` (C-25), `application/tide-closure.ts`, `src/adapters/http/api/tide-api.ts` |
 | use case | `application/flow-use-cases.ts`, `application/project-overview.ts` (画面の読み取りモデル) |
 | 描画 | `src/adapters/http/html/graph-svg.ts` (亜流ノード → `?variant=<id>`、詳細も同じ id から引く) |
 
 テスト: `tests/evolution-streams/*.test.ts`。
+
+## 受け入れ契約
+
+- C-25 planTideClosure(tide, draft, at): 潮流を閉じるときは理由・主体・出所・時刻を記録し、既に閉じた潮流の最初の記録を上書きしない (CF-TIDE-CLOSE-001)
 
 ## 未決
 

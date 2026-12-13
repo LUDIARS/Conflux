@@ -9,6 +9,7 @@ import type { DeployDeps } from '../../playable-results/application/deploy-use-c
 import type { PlaytestDeps } from '../../playable-results/application/playtest-use-case.ts';
 import type { WorkspaceDeps } from '../../project-workspaces/application/workspace-use-cases.ts';
 import type { CcProjectRegistry } from '../../project-workspaces/ports.ts';
+import type { ConfluxMode } from '../config/load-config.ts';
 
 /** Everything the delivery surface needs; assembled once in the composition root. */
 export type AppDeps = WorkspaceDeps &
@@ -22,6 +23,8 @@ export type AppDeps = WorkspaceDeps &
   DecisionDeps &
   SignalDeps & {
     readonly registry: CcProjectRegistry;
-    /** Shared secret the Cc hooks present; undefined disables hook intake (503). */
+    /** Shared secret the Cc hooks present. When undefined, see `mode`. */
     readonly hookToken: string | undefined;
+    /** `org`: no token disables hook intake (503). `solo`: no token admits loopback callers without credentials. */
+    readonly mode: ConfluxMode;
   };

@@ -20,13 +20,17 @@ playable-results が持つ。Gen5 Step2 は Actio `actio:3363b4c3-d670-4f25-8c70
   ビルドの ID とコミット、試遊の要約、観測時刻を伝える。受信契約は [playable-results](playable-results.md#試遊結果の受信) を参照。
 - 各通知は元の記録の保存後に積む。ビルドは成果物参照の保存も完了してから積む。outbox への書き込みが
   失敗しても元の保存は有効で、失敗はログに記録する。試遊結果の同一再送では不足している通知を補える。
+- 閉じた潮流は `kind=tide-closed`、`cf:tide-closed:<tideId>`、`target_key=tide/<tideId>`。閉じた `origin`
+  (`human` / `ai` / `system`) をそのまま使い、`summary` に潮流名・slug・理由・閉じた主体、`observed_at` に閉じた時刻を入れる (C-26)。
+  閉じた潮流への再送でも同じキーで積み直すので、outbox 書き込みの失敗を補える。詳細は
+  [evolution-streams](evolution-streams.md#潮流を閉じる-cf-tide-close-001)。
 - Cc 向けの `summary` は空白を正規化し、UTF-16 で 2000 文字以内に収める。
 - 10 秒ごとに期限の来た entry を古い順に 1 件ずつ送り、結果を保存してから次へ進む。
 - Cc は event_key で冪等なので、未接続・結果不明・5xx は同じキーで再送する
   (15 秒から倍々、上限 30 分)。2xx は delivered、4xx は refused で止める。
 - AI 要約は `origin=ai`、人間のコメント・評価は `origin=human` で送る。Cc は根拠が AI 由来だけの
   依頼を拒否する (CC-MGMT-INV-06)。
-- `project_code` は Cf のプロジェクトコード (ゲーム側。例: KD)、`target_key` は `variant/<variantId>`。
+- `project_code` は Cf のプロジェクトコード (ゲーム側。例: KD)、`target_key` は `variant/<variantId>` (潮流の通知だけ `tide/<tideId>`)。
   dots の任務の対象プロジェクトはこのコードで指定する。
 - 送り先は `CONFLUX_CC_MANAGEMENT_EVENTS_PATH` (既定 `/v1/management/events`)。`off` で送信を止める
   (outbox には積み続け、再開時に送る)。
@@ -34,7 +38,7 @@ playable-results が持つ。Gen5 Step2 は Actio `actio:3363b4c3-d670-4f25-8c70
 ## 実装
 
 - `src/cc-management-feed/domain/signal-rules.ts`: 記録 → 通知の写像と送信後の状態遷移 (純関数)。
-- `src/cc-management-feed/domain/outcome-signals.ts`: 採否・ビルド・試遊結果の通知の生成 (C-19〜C-21)。
+- `src/cc-management-feed/domain/outcome-signals.ts`: 採否・ビルド・試遊結果・閉じた潮流の通知の生成 (C-19〜C-21、C-26)。
 - `src/cc-management-feed/application/signal-use-cases.ts`: 積む / 送る use case。
 - `src/cc-management-feed/application/signal-delivery-loop.ts`: 送信間隔と停止。
 - `src/adapters/cc/cc-management-events-gateway.ts`: Cc HTTP。

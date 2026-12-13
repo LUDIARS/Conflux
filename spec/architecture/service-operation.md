@@ -27,7 +27,7 @@ Ex HTTP control を使って、別途許可を得たうえで行う。
   どちらも無い、または http(s) でない場合は起動時に `ConfigError` で停止する。
 - Cc 側で未定義の経路 (`CONFLUX_CC_SPAWN_PATH` ほか) は catalog に設定しない。未設定の機能は
   従来どおり「未接続」を返し、経路を推測しない。
-- `CONFLUX_HOOK_TOKEN` は secret なので catalog に置かない。未設定の間、`/api/hooks/*` は 503。
+- `CONFLUX_HOOK_TOKEN` は secret なので catalog に置かない。`CONFLUX_MODE` (`solo` | `org`、既定 `org`) は catalog で `solo` (ソロモード) にしている。トークン未設定の間、ソロモードのフック口は loopback からのトークン無し要求だけを受け、それ以外は 503。組織モード (`org`) ではトークン未設定ならフック口は 503 なので、切り替えるときは `CONFLUX_HOOK_TOKEN` を Vault に置く。
 
 ## Web 入口の制限
 

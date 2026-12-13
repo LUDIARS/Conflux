@@ -27,7 +27,7 @@ function artifacts(value: unknown) {
 
 export function registerHookApi(router: Router, deps: AppDeps): void {
   router.add('POST', '/api/hooks/build-events', async (req) => {
-    const denied = checkHookToken(req, deps.hookToken);
+    const denied = checkHookToken(req, deps);
     if (denied) return denied;
     const b = readJson(req);
     const state = str(b, 'state');
@@ -52,7 +52,7 @@ export function registerHookApi(router: Router, deps: AppDeps): void {
   });
 
   router.add('POST', '/api/hooks/playtest-results', async (req) => {
-    const denied = checkHookToken(req, deps.hookToken);
+    const denied = checkHookToken(req, deps);
     if (denied) return denied;
     const b = readJson(req);
     const origin = str(b, 'origin');
@@ -76,7 +76,7 @@ export function registerHookApi(router: Router, deps: AppDeps): void {
   });
 
   router.add('POST', '/api/hooks/integration', async (req) => {
-    const denied = checkHookToken(req, deps.hookToken);
+    const denied = checkHookToken(req, deps);
     if (denied) return denied;
     const b = readJson(req);
     const source = str(b, 'source');

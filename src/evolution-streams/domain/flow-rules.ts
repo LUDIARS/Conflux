@@ -57,6 +57,7 @@ export function planTide(existing: readonly Tide[], draft: TideDraft, stamp: Sta
     slug: slug.value,
     title: title.value,
     concept: concept.value,
+    status: 'open',
     createdAt: stamp.at,
   });
 }

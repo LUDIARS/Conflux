@@ -1,4 +1,4 @@
-import type { Tide, Variant } from '../../../evolution-streams/domain/model.ts';
+import { tideStatus, type Tide, type Variant } from '../../../evolution-streams/domain/model.ts';
 import { esc } from './escape.ts';
 import { field, option, submit } from './form-controls.ts';
 
@@ -12,7 +12,7 @@ ${submit('潮流を作る')}</form>`;
 
 function variantForm(code: string, tides: readonly Tide[], variants: readonly Variant[]): string {
   if (tides.length === 0) return '';
-  const tideOptions = tides.map((t) => option(t.id, t.title)).join('');
+  const tideOptions = tides.map((t) => option(t.id, tideStatus(t) === 'closed' ? `${t.title} (閉じた潮流)` : t.title)).join('');
   const parents = variants.map((v) => option(v.id, v.title)).join('');
   return `<form method="post" action="/projects/${code}/variants"><h3>亜流</h3>
 ${field('潮流', `<select name="tideId">${tideOptions}</select>`)}

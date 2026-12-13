@@ -111,7 +111,7 @@ export const HOOK_TOKEN = 'test-hook-token-0123456789abcdef0123';
 export function testDeps(): { deps: AppDeps; gateways: FakeGateways; db: MemoryDatabase } {
   const db = new MemoryDatabase();
   const gateways = fakeGateways();
-  const deps = composeDeps(db, gateways, { clock: steppingClock(), ids: sequentialIds(), hookToken: HOOK_TOKEN });
+  const deps = composeDeps(db, gateways, { clock: steppingClock(), ids: sequentialIds(), hookToken: HOOK_TOKEN, mode: 'org' });
   return { deps, gateways, db };
 }
 

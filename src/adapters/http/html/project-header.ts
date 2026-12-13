@@ -18,6 +18,7 @@ export function renderProjectHeader(o: ProjectOverview): string {
   const flowClass = flow.state === 'enabled' ? 'ok' : flow.state === 'disabled' ? 'muted' : 'warn';
   return `<header class="topbar">
 <nav class="crumbs" aria-label="現在地"><a href="/">プロジェクト一覧</a><span aria-hidden="true"> / </span><span aria-current="page"><strong>${esc(ws.name)}</strong> <span class="muted">(${esc(ws.projectCode)})</span></span></nav>
+<p class="top-rated-link"><a href="/projects/${esc(encodeURIComponent(ws.projectCode))}/top-rated">評価の高い実装</a></p>
 <details class="settings"><summary>設定と接続状態 <span class="${flowClass}">● ${esc(describeFlowObservation(flow))}</span></summary>
 <div class="settings-body">
 <p class="${flowClass}">${esc(describeFlowObservation(flow))}</p>

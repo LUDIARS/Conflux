@@ -4,6 +4,7 @@ import { registerFeedbackApi } from './api/feedback-api.ts';
 import { registerFlowApi } from './api/flow-api.ts';
 import { registerHookApi } from './api/hook-api.ts';
 import { registerResultsApi } from './api/results-api.ts';
+import { registerTideApi } from './api/tide-api.ts';
 import { registerWorkApi } from './api/work-api.ts';
 import { registerWorkspaceApi } from './api/workspace-api.ts';
 import type { AppDeps } from './app-deps.ts';
@@ -22,5 +23,6 @@ export function createApp(deps: AppDeps): Router {
   registerDecisionApi(router, deps);
   registerHookApi(router, deps);
   registerAutonomousAdoptionApi(router, deps);
+  registerTideApi(router, deps);
   return router;
 }

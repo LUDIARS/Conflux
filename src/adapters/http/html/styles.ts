@@ -89,6 +89,7 @@ input[type="checkbox"] { width:24px; min-height:24px; height:24px; }
 button, .button-link { font:inherit; min-height:var(--tap); padding:8px 16px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--fg); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; text-decoration:none; }
 button.primary { background:var(--accent); color:var(--accent-fg); border-color:var(--accent); justify-self:start; }
 .badge { display:inline-block; padding:1px 6px; border-radius:10px; border:1px solid var(--line); font-size:12px; }
+.closed-badge { color:var(--muted); border-style:dashed; } .tide-closed .flow-title { color:var(--muted); }
 .thread { margin-left:12px; border-left:2px solid var(--line); padding-left:8px; }
 .ai { border-left-color: var(--accent); }
 .project-list { list-style:none; padding:0; margin:0; display:grid; gap:8px; grid-template-columns:repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
