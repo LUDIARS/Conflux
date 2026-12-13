@@ -1,0 +1,6 @@
+[submodule "lib/Lorica"]
+	path = lib/Lorica
+	url = https://github.com/LUDIARS/Lorica.git
+[submodule "lib/Portus"]
+	path = lib/Portus
+	url = https://github.com/LUDIARS/Portus.git

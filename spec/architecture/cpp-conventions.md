@@ -5,13 +5,27 @@ Conflux は TypeScript から C++20 へ移植した。層構成・ドメイン�
 
 ## ビルド
 
-- CMake 3.20+ / C++20。`cmake -S . -B build && cmake --build build && ctest --test-dir build`。
-- 依存はヘッダのみの 3 つを sha256 固定で取得する ([cmake/deps.cmake](../../cmake/deps.cmake)):
-  nlohmann/json 3.12.0、cpp-httplib 0.26.0、doctest 2.4.12 (テストのみ)。
-  オフラインでは `-DCONFLUX_THIRDPARTY_DIR=<dir>` に同じ 3 ファイルを置く。
+- CMake 3.24+ / C++20。`git submodule update --init` の後
+  `cmake -S . -B build && cmake --build build && ctest --test-dir build`。実行ファイルは `bin/conflux`。
+- LUDIARS のライブラリはサービスで必要な分だけ使う (2026-12-13 方針)。git submodule で版を固定する
+  ([cmake/ludiars.cmake](../../cmake/ludiars.cmake)):
+  - **Portus** (`lib/Portus/cpp`、`portus::portus`): HTTP/1.1 サーバ (待受) と Cc 呼び出しの HTTP(S) クライアント
+    (`portus::fetch`)。OpenSSL 3.x の開発ファイルが要る。業務の経路表・要求解析は Conflux 自身の
+    transport 中立な router が持ち、Portus は受け渡しだけをする (TS 版の 404/405・クエリ解釈を保つため)。
+  - **Lorica** (`lib/Lorica`): `lorica_harden_target` で全ターゲットを堅牢化する。
+  - Portus は `6eacf37` に固定。それより後の `05db79e` は Linux でビルドできない
+    (`src/log/sink.cpp` の Augur 注入の include が `#ifdef _WIN32` の内側にある) ため、上流が直るまで上げない。
+- サードパーティはヘッダのみの 2 つを sha256 固定で取得する ([cmake/deps.cmake](../../cmake/deps.cmake)):
+  nlohmann/json 3.12.0 (状態文書と API の JSON、型付きの変換)、doctest 2.4.12 (テストのみ)。
+  オフラインでは `-DCONFLUX_THIRDPARTY_DIR=<dir>` に同じ 2 ファイルを置く。
 - `src/**/*.cpp` (main.cpp を除く) は自動で `conflux_core` ライブラリに入り、`tests/**/*.cpp` は
   `conflux_tests` に入る。ファイルを足しても CMakeLists.txt の編集は要らない (再 configure は要る)。
 - Windows (MSVC, `/utf-8`) と Linux (g++ 13 / clang) の両方で通すこと。POSIX 専用 API を直接使わない。
+
+## 移植しないもの
+
+- Web UI (`src/adapters/http/html/**`、HTML ページとフォーム POST の経路、CF-WEB-001) は C++ 版に移さない
+  (2026-12-13 方針: UI は不要)。HTTP は JSON API・フック・health だけを提供する。
 
 ## ファイルと名前
 
