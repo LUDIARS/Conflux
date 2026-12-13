@@ -32,7 +32,7 @@ void to_json(Json& j, const Tide& v) {
   j["projectCode"] = v.projectCode;
   j["slug"] = v.slug;
   j["title"] = v.title;
-  j["concept"] = v.concept;
+  j["concept"] = v.concept_;
   putOpt(j, "status", v.status);
   putOpt(j, "closure", v.closure);
   j["createdAt"] = v.createdAt;
@@ -42,7 +42,7 @@ void from_json(const Json& j, Tide& v) {
   getReq(j, "projectCode", v.projectCode);
   getReq(j, "slug", v.slug);
   getReq(j, "title", v.title);
-  getReq(j, "concept", v.concept);
+  getReq(j, "concept", v.concept_);
   getOpt(j, "status", v.status);
   getOpt(j, "closure", v.closure);
   getReq(j, "createdAt", v.createdAt);
@@ -87,7 +87,7 @@ void to_json(Json& j, const Variant& v) {
   j["tideId"] = v.tideId;
   j["slug"] = v.slug;
   j["title"] = v.title;
-  j["concept"] = v.concept;
+  j["concept"] = v.concept_;
   j["rules"] = v.rules;
   putOpt(j, "branchedFrom", v.branchedFrom);
   putOpt(j, "proposal", v.proposal);
@@ -99,7 +99,7 @@ void from_json(const Json& j, Variant& v) {
   getReq(j, "tideId", v.tideId);
   getReq(j, "slug", v.slug);
   getReq(j, "title", v.title);
-  getReq(j, "concept", v.concept);
+  getReq(j, "concept", v.concept_);
   getReq(j, "rules", v.rules);
   getOpt(j, "branchedFrom", v.branchedFrom);
   getOpt(j, "proposal", v.proposal);

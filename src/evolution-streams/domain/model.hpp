@@ -45,7 +45,7 @@ struct Tide {
   std::string projectCode;
   std::string slug;
   std::string title;
-  std::string concept;
+  std::string concept_;
   /** Rows stored before tides could be closed have no status; read them through `tideStatus` (open). */
   std::optional<TideStatus> status;
   /** Present exactly when status is closed. */
@@ -86,7 +86,7 @@ struct Variant {
   std::string tideId;
   std::string slug;
   std::string title;
-  std::string concept;
+  std::string concept_;
   std::vector<RuleEntry> rules;
   std::optional<BranchPoint> branchedFrom;
   std::optional<VariantProposal> proposal;
