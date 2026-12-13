@@ -1,4 +1,6 @@
 #include "flow-isolation/domain/selection.hpp"
+#include "augur/contract_runtime.hpp" /* augur-inject:import:6501895b */
+#include "../../../contracts/assess-checkout.contract.hpp" /* augur-inject:contract-predicate:1f276053 */
 
 namespace conflux::flow_isolation {
 
@@ -14,7 +16,7 @@ Result<FlowSelection> buildFlowSelection(const evolution_streams::BranchNamingPo
 }
 
 CheckoutAssessment assessCheckout(const evolution_streams::BranchNamingPolicy& policy, const FlowSelection& selection,
-                                  const Checkout& checkout) {
+                                  const Checkout& checkout) { return ::augur::invoke_observed(::augur::ContractSpec{"C-14", "3145b5fe", "src/flow-isolation/domain/selection.cpp:16"}, contracts::assess_checkout_checks, [&]() -> CheckoutAssessment { /* augur-inject:contract-wrap:3145b5fe */
   if (checkout.branch == selection.workBranch) {
     return {CheckoutVerdict::OnWorkBranch, false, "選択した流れの作業ブランチ上にいます"};
   }
@@ -43,7 +45,7 @@ CheckoutAssessment assessCheckout(const evolution_streams::BranchNamingPolicy& p
   return {CheckoutVerdict::OutsideFlow, !checkout.dirty,
           checkout.dirty ? "流れ外のブランチに未コミット変更があります。切り替えずに保存状態を保ちます"
                          : "流れ外のブランチです。選択した流れの作業ブランチへ切り替えます"};
-}
+}, policy, selection, checkout); /* augur-inject:contract-end:3145b5fe */ }
 
 void to_json(Json& j, const FlowSelection& v) {
   j = Json::object();

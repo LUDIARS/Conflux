@@ -3,6 +3,8 @@
 #include <algorithm>
 
 #include "shared/text.hpp"
+#include "augur/contract_runtime.hpp" /* augur-inject:import:6573f72b */
+#include "../../../contracts/variant-result-status.contract.hpp" /* augur-inject:contract-predicate:d20e1389 */
 
 namespace conflux::playable_results {
 
@@ -22,7 +24,7 @@ TargetResultState stateOf(BuildState state) {
 
 }  // namespace
 
-VariantResultStatus variantResultStatus(const VariantResultInput& input) {
+VariantResultStatus variantResultStatus(const VariantResultInput& input) { return ::augur::invoke_observed(::augur::ContractSpec{"C-11", "e530d91e", "src/playable-results/domain/result-status.cpp:25"}, contracts::variant_result_status_checks, [&]() -> VariantResultStatus { /* augur-inject:contract-wrap:e530d91e */
   std::vector<const Build*> builds;
   for (const auto& b : input.builds) {
     if (b.variantId == input.variantId) builds.push_back(&b);
@@ -65,7 +67,7 @@ VariantResultStatus variantResultStatus(const VariantResultInput& input) {
                       : stateOf(targetBuild->state);
   status.targetBuild = *targetBuild;
   return status;
-}
+}, input); /* augur-inject:contract-end:e530d91e */ }
 
 bool isResultComplete(const VariantResultStatus& status) { return status.target == TargetResultState::Playable; }
 

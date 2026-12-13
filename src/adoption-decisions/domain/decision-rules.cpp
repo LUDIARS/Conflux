@@ -4,10 +4,13 @@
 #include <set>
 
 #include "shared/text.hpp"
+#include "augur/contract_runtime.hpp" /* augur-inject:import:8f9fbb5f */
+#include "../../../contracts/plan-decision.contract.hpp" /* augur-inject:contract-predicate:3161a455 */
+#include "../../../contracts/apply-integration-report.contract.hpp" /* augur-inject:contract-predicate:391ddf48 */
 
 namespace conflux::adoption_decisions {
 
-Result<AdoptionDecision> planDecision(const DecisionContext& ctx, const DecisionDraft& draft, const DecisionStamp& stamp) {
+Result<AdoptionDecision> planDecision(const DecisionContext& ctx, const DecisionDraft& draft, const DecisionStamp& stamp) { return ::augur::invoke_observed(::augur::ContractSpec{"C-7", "79cf7bc6", "src/adoption-decisions/domain/decision-rules.cpp:10"}, contracts::plan_decision_checks, [&]() -> Result<AdoptionDecision> { /* augur-inject:contract-wrap:79cf7bc6 */
   if (ctx.variant.projectCode != draft.projectCode || ctx.variant.id != draft.variantId) {
     return fail("variant_not_found", "判断対象の亜流がこのプロジェクトにありません");
   }
@@ -43,9 +46,9 @@ Result<AdoptionDecision> planDecision(const DecisionContext& ctx, const Decision
   d.integration = draft.verdict == Verdict::Adopted ? IntegrationStatus{IntegrationAwaiting{}} : IntegrationStatus{IntegrationNotApplicable{}};
   d.decidedAt = stamp.at;
   return d;
-}
+}, ctx, draft, stamp); /* augur-inject:contract-end:79cf7bc6 */ }
 
-Result<AdoptionDecision> applyIntegrationReport(const AdoptionDecision& decision, const IntegrationReport& report, const std::string& at) {
+Result<AdoptionDecision> applyIntegrationReport(const AdoptionDecision& decision, const IntegrationReport& report, const std::string& at) { return ::augur::invoke_observed(::augur::ContractSpec{"C-8", "a9308dda", "src/adoption-decisions/domain/decision-rules.cpp:48"}, contracts::apply_integration_report_checks, [&]() -> Result<AdoptionDecision> { /* augur-inject:contract-wrap:a9308dda */
   if (decision.verdict != Verdict::Adopted) return fail("not_adopted", "見送った判断に統合結果は記録できません");
   if (decision.target.commit != report.commit) return fail("commit_mismatch", "統合報告のコミットが採用した版と一致しません");
   if (std::holds_alternative<IntegrationIntegrated>(decision.integration)) return decision;
@@ -56,7 +59,7 @@ Result<AdoptionDecision> applyIntegrationReport(const AdoptionDecision& decision
     next.integration = IntegrationFailed{report.source, report.detail.value_or(report.ref), at};
   }
   return next;
-}
+}, decision, report, at); /* augur-inject:contract-end:a9308dda */ }
 
 std::string describeIntegration(const IntegrationStatus& status) {
   if (std::holds_alternative<IntegrationNotApplicable>(status)) return "—";

@@ -1,10 +1,12 @@
 #include "adoption-decisions/domain/auto-adoption-rules.hpp"
 
 #include "shared/js-number.hpp"
+#include "augur/contract_runtime.hpp" /* augur-inject:import:9bbc09f0 */
+#include "../../../contracts/assess-adoption.contract.hpp" /* augur-inject:contract-predicate:ac77460c */
 
 namespace conflux::adoption_decisions {
 
-Assessment assessAdoption(const project_workspaces::AutonomousAdoptionPolicy& policy, const TrialMetrics& evidence) {
+Assessment assessAdoption(const project_workspaces::AutonomousAdoptionPolicy& policy, const TrialMetrics& evidence) { return ::augur::invoke_observed(::augur::ContractSpec{"C-23", "cfa02005", "src/adoption-decisions/domain/auto-adoption-rules.cpp:7"}, contracts::assess_adoption_checks, [&]() -> Assessment { /* augur-inject:contract-wrap:cfa02005 */
   using playable_results::TargetResultState;
   auto n = [](double v) { return jsNumberToString(v); };
   auto i = [](std::int64_t v) { return std::to_string(v); };
@@ -30,7 +32,7 @@ Assessment assessAdoption(const project_workspaces::AutonomousAdoptionPolicy& po
   }
   return {AutomaticVerdict::Adopt, "採用基準を充足（試遊 " + i(evidence.measuredTrials) + " 件、平均評価 " + n(*evidence.ratingScore) +
                                        "、失敗率 " + n(evidence.failureRate) + "、重大障害 " + i(evidence.criticalBugs) + " 件）"};
-}
+}, policy, evidence); /* augur-inject:contract-end:cfa02005 */ }
 
 void to_json(Json& j, const TrialMetrics& v) {
   j = Json::object();

@@ -1,6 +1,8 @@
 #include "evolution-streams/domain/tide-closure.hpp"
 
 #include "shared/text.hpp"
+#include "augur/contract_runtime.hpp" /* augur-inject:import:19110ba3 */
+#include "../../../contracts/plan-tide-closure.contract.hpp" /* augur-inject:contract-predicate:ba951bef */
 
 namespace conflux::evolution_streams {
 
@@ -8,7 +10,7 @@ const Tide& closedTideOf(const TideClosurePlan& plan) {
   return std::visit([](const auto& p) -> const Tide& { return p.tide; }, plan);
 }
 
-Result<TideClosurePlan> planTideClosure(const Tide& tide, const TideClosureDraft& draft, const std::string& at) {
+Result<TideClosurePlan> planTideClosure(const Tide& tide, const TideClosureDraft& draft, const std::string& at) { return ::augur::invoke_observed(::augur::ContractSpec{"C-25", "5673d4b6", "src/evolution-streams/domain/tide-closure.cpp:11"}, contracts::plan_tide_closure_checks, [&]() -> Result<TideClosurePlan> { /* augur-inject:contract-wrap:5673d4b6 */
   std::string reason = jsTrim(draft.reason);
   std::string closedBy = jsTrim(draft.closedBy);
   if (reason.empty() || utf16Length(draft.reason) > CLOSURE_REASON_LIMIT || closedBy.empty() ||
@@ -22,7 +24,7 @@ Result<TideClosurePlan> planTideClosure(const Tide& tide, const TideClosureDraft
   closed.status = TideStatus::Closed;
   closed.closure = TideClosure{std::move(reason), draft.origin, std::move(closedBy), at};
   return TideClosurePlan{TideClosed{std::move(closed)}};
-}
+}, tide, draft, at); /* augur-inject:contract-end:5673d4b6 */ }
 
 void to_json(Json& j, const TideClosurePlan& v) {
   j = Json::object();

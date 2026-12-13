@@ -4,10 +4,12 @@
 
 #include "evolution-streams/domain/slug.hpp"
 #include "shared/text.hpp"
+#include "augur/contract_runtime.hpp" /* augur-inject:import:c85614bf */
+#include "../../../contracts/plan-proposal.contract.hpp" /* augur-inject:contract-predicate:b76084c1 */
 
 namespace conflux::evolution_streams {
 
-Result<ProposalPlan> planProposal(const ProposalInput& input) {
+Result<ProposalPlan> planProposal(const ProposalInput& input) { return ::augur::invoke_observed(::augur::ContractSpec{"C-22", "5365c80a", "src/evolution-streams/domain/proposal-rules.cpp:10"}, contracts::plan_proposal_checks, [&]() -> Result<ProposalPlan> { /* augur-inject:contract-wrap:5365c80a */
   const ProposalDraft& draft = input.draft;
   const auto& tides = input.tides;
   const auto& variants = input.variants;
@@ -51,7 +53,7 @@ Result<ProposalPlan> planProposal(const ProposalInput& input) {
   created.variant = variant.value();
   created.variant.proposal = VariantProposal{draft.proposalId, draft.origin, draft.evidence};
   return ProposalPlan{std::move(created)};
-}
+}, input); /* augur-inject:contract-end:5365c80a */ }
 
 void to_json(Json& j, const ExistingProposal& v) {
   j = Json::object();

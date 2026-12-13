@@ -1,6 +1,8 @@
 #include "adapters/config/cc-url.hpp"
 
 #include "adapters/js-semantics.hpp"
+#include "augur/contract_runtime.hpp" /* augur-inject:import:6f9666a5 */
+#include "../../../contracts/resolve-cc-base-url.contract.hpp" /* augur-inject:contract-predicate:c7fd1384 */
 
 namespace conflux::adapters::config {
 
@@ -24,7 +26,7 @@ bool looksLikeHttpUrl(const std::string& value) {
 
 }  // namespace
 
-std::string resolveCcBaseUrl(const Env& env) {
+std::string resolveCcBaseUrl(const Env& env) { return ::augur::invoke_observed(::augur::ContractSpec{"C-16", "54cfd106", "src/adapters/config/cc-url.cpp:27"}, contracts::resolve_cc_base_url_checks, [&]() -> std::string { /* augur-inject:contract-wrap:54cfd106 */
   const std::string explicitUrl = trimmed(env, "CONFLUX_CC_URL");
   const std::string key = !explicitUrl.empty() ? "CONFLUX_CC_URL" : "CONCORDIA_URL";
   std::string value = !explicitUrl.empty() ? explicitUrl : trimmed(env, "CONCORDIA_URL");
@@ -32,6 +34,6 @@ std::string resolveCcBaseUrl(const Env& env) {
   if (!looksLikeHttpUrl(value)) throw CcUrlError(key + " must be an http(s) URL");
   while (!value.empty() && value.back() == '/') value.pop_back();
   return value;
-}
+}, env); /* augur-inject:contract-end:54cfd106 */ }
 
 }  // namespace conflux::adapters::config

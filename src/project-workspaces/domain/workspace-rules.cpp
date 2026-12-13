@@ -5,6 +5,8 @@
 
 #include "shared/js-number.hpp"
 #include "shared/text.hpp"
+#include "augur/contract_runtime.hpp" /* augur-inject:import:27d5767e */
+#include "../../../contracts/plan-workspace.contract.hpp" /* augur-inject:contract-predicate:8a869a0c */
 
 namespace conflux::project_workspaces {
 
@@ -108,7 +110,7 @@ Result<Unit> validateDeploy(const DeploySettings& deploy) {
 }  // namespace
 
 Result<ProjectWorkspace> planWorkspace(const std::optional<ProjectWorkspace>& existing, const WorkspaceSettingsInput& input,
-                                       const std::string& now) {
+                                       const std::string& now) { return ::augur::invoke_observed(::augur::ContractSpec{"C-9", "58430c3d", "src/project-workspaces/domain/workspace-rules.cpp:110"}, contracts::plan_workspace_checks, [&]() -> Result<ProjectWorkspace> { /* augur-inject:contract-wrap:58430c3d */
   if (!matchesProjectCode(input.projectCode) || !matchesProjectCode(input.ccProjectCode)) {
     return fail("invalid_project_code", "プロジェクトコードは英字で始まる英数字 16 文字以内で指定してください");
   }
@@ -152,7 +154,7 @@ Result<ProjectWorkspace> planWorkspace(const std::optional<ProjectWorkspace>& ex
   ws.createdAt = existing ? existing->createdAt : now;
   ws.updatedAt = now;
   return ws;
-}
+}, existing, input, now); /* augur-inject:contract-end:58430c3d */ }
 
 Result<BranchNamingPolicy> requireBranchNaming(const ProjectWorkspace& ws) {
   if (ws.branchNaming) return *ws.branchNaming;

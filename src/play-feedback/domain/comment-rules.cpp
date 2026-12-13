@@ -5,6 +5,8 @@
 #include <set>
 
 #include "shared/text.hpp"
+#include "augur/contract_runtime.hpp" /* augur-inject:import:9b753a85 */
+#include "../../../contracts/plan-comment.contract.hpp" /* augur-inject:contract-predicate:bd3d8ba3 */
 
 namespace conflux::play_feedback {
 
@@ -16,7 +18,7 @@ Result<PlayedBuildRef> bindPlayedBuild(const VariantFacts& variant, const std::o
   return PlayedBuildRef{build->id, build->commit};
 }
 
-Result<Comment> planComment(const CommentContext& ctx, const CommentDraft& draft, const CommentStamp& stamp) {
+Result<Comment> planComment(const CommentContext& ctx, const CommentDraft& draft, const CommentStamp& stamp) { return ::augur::invoke_observed(::augur::ContractSpec{"C-4", "d27b5b74", "src/play-feedback/domain/comment-rules.cpp:19"}, contracts::plan_comment_checks, [&]() -> Result<Comment> { /* augur-inject:contract-wrap:d27b5b74 */
   if (ctx.variant.projectCode != draft.projectCode || ctx.variant.id != draft.variantId) {
     return fail("variant_not_found", "投稿先の亜流がこのプロジェクトにありません");
   }
@@ -72,7 +74,7 @@ Result<Comment> planComment(const CommentContext& ctx, const CommentDraft& draft
   comment.playedBuild = playedBuild;
   comment.createdAt = stamp.at;
   return comment;
-}
+}, ctx, draft, stamp); /* augur-inject:contract-end:d27b5b74 */ }
 
 std::vector<CommentThread> buildThreads(const std::vector<Comment>& comments) {
   std::vector<const Comment*> sorted;

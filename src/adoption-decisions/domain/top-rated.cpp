@@ -10,6 +10,8 @@
 #include "playable-results/domain/result-status.hpp"
 #include "shared/js-number.hpp"
 #include "shared/text.hpp"
+#include "augur/contract_runtime.hpp" /* augur-inject:import:d8f54a70 */
+#include "../../../contracts/rank-top-rated.contract.hpp" /* augur-inject:contract-predicate:7b9f6f11 */
 
 namespace conflux::adoption_decisions {
 
@@ -25,7 +27,7 @@ Result<TopRatedQuery> parseTopRatedQuery(const std::optional<std::string>& limit
   return TopRatedQuery{static_cast<std::int64_t>(parsedLimit), parsedMin};
 }
 
-std::vector<TopRatedVariant> rankTopRatedVariants(const TopRatedInput& input) {
+std::vector<TopRatedVariant> rankTopRatedVariants(const TopRatedInput& input) { return ::augur::invoke_observed(::augur::ContractSpec{"C-27", "e7cdedcb", "src/adoption-decisions/domain/top-rated.cpp:28"}, contracts::rank_top_rated_checks, [&]() -> std::vector<TopRatedVariant> { /* augur-inject:contract-wrap:e7cdedcb */
   std::map<std::string, const evolution_streams::Tide*> tideById;
   for (const auto& tide : input.tides) tideById[tide.id] = &tide;
   const EffectiveDecisions effective = effectiveDecisions(input.decisions);
@@ -64,7 +66,7 @@ std::vector<TopRatedVariant> rankTopRatedVariants(const TopRatedInput& input) {
   });
   if (static_cast<std::int64_t>(ranked.size()) > input.query.limit) ranked.resize(static_cast<std::size_t>(std::max<std::int64_t>(input.query.limit, 0)));
   return ranked;
-}
+}, input); /* augur-inject:contract-end:e7cdedcb */ }
 
 void to_json(Json& j, const TopRatedQuery& v) {
   j = Json::object();

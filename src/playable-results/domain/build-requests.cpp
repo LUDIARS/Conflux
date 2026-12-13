@@ -3,6 +3,8 @@
 #include <algorithm>
 
 #include "shared/text.hpp"
+#include "augur/contract_runtime.hpp" /* augur-inject:import:72001f40 */
+#include "../../../contracts/plan-flow-build.contract.hpp" /* augur-inject:contract-predicate:e5bdf1d9 */
 
 namespace conflux::playable_results {
 
@@ -43,7 +45,7 @@ const Build& buildOf(const BuildRequestPlan& plan) {
 }
 
 Result<BuildRequestPlan> planFlowBuild(const std::vector<Build>& existing, const project_workspaces::BuildSettings& settings,
-                                       const BuildTarget& target, BuildOrigin origin, const BuildStamp& stamp) {
+                                       const BuildTarget& target, BuildOrigin origin, const BuildStamp& stamp) { return ::augur::invoke_observed(::augur::ContractSpec{"C-12", "2d5c5e49", "src/playable-results/domain/build-requests.cpp:45"}, contracts::plan_flow_build_checks, [&]() -> Result<BuildRequestPlan> { /* augur-inject:contract-wrap:2d5c5e49 */
   if (!matchesCommit(target.commit)) return fail("invalid_commit", "コミットは 7〜40 桁の 16 進で指定してください");
   if (origin != BuildOrigin::HookReported && origin != BuildOrigin::ManualRetry) {
     const auto trigger = triggerOf(origin);
@@ -55,7 +57,7 @@ Result<BuildRequestPlan> planFlowBuild(const std::vector<Build>& existing, const
   const auto same = std::find_if(existing.begin(), existing.end(), [&](const Build& b) { return b.dedupeKey == key; });
   if (same != existing.end()) return BuildRequestPlan{BuildRequestExisting{*same}};
   return BuildRequestPlan{BuildRequestSend{newBuild(stamp.id, target, origin, key, stamp.at)}};
-}
+}, existing, settings, target, origin, stamp); /* augur-inject:contract-end:2d5c5e49 */ }
 
 Result<Build> planRetry(const std::vector<Build>& builds, const Build& failed, const BuildStamp& stamp) {
   std::vector<const Build*> sameCommit;

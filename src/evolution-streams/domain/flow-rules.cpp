@@ -6,6 +6,9 @@
 
 #include "evolution-streams/domain/slug.hpp"
 #include "shared/text.hpp"
+#include "augur/contract_runtime.hpp" /* augur-inject:import:735fad04 */
+#include "../../../contracts/plan-variant.contract.hpp" /* augur-inject:contract-predicate:ddb743e6 */
+#include "../../../contracts/apply-rule-changes.contract.hpp" /* augur-inject:contract-predicate:fb687b74 */
 
 namespace conflux::evolution_streams {
 
@@ -52,7 +55,7 @@ Result<Tide> planTide(const std::vector<Tide>& existing, const TideDraft& draft,
 }
 
 Result<Variant> planVariant(const std::vector<Tide>& tides, const std::vector<Variant>& variants, const VariantDraft& draft,
-                            const Stamp& stamp) {
+                            const Stamp& stamp) { return ::augur::invoke_observed(::augur::ContractSpec{"C-1", "571064df", "src/evolution-streams/domain/flow-rules.cpp:54"}, contracts::plan_variant_checks, [&]() -> Result<Variant> { /* augur-inject:contract-wrap:571064df */
   const auto tide = std::find_if(tides.begin(), tides.end(), [&](const Tide& t) { return t.id == draft.tideId; });
   if (tide == tides.end() || tide->projectCode != draft.projectCode) {
     return fail("tide_not_found", "指定した潮流がこのプロジェクトにありません");
@@ -86,9 +89,9 @@ Result<Variant> planVariant(const std::vector<Tide>& tides, const std::vector<Va
   variant.branchedFrom = draft.branchedFrom;
   variant.createdAt = stamp.at;
   return variant;
-}
+}, tides, variants, draft, stamp); /* augur-inject:contract-end:571064df */ }
 
-Result<std::vector<RuleEntry>> applyRuleChanges(const std::vector<RuleEntry>& rules, const std::vector<RuleChange>& changes) {
+Result<std::vector<RuleEntry>> applyRuleChanges(const std::vector<RuleEntry>& rules, const std::vector<RuleChange>& changes) { return ::augur::invoke_observed(::augur::ContractSpec{"C-2", "816c3ced", "src/evolution-streams/domain/flow-rules.cpp:91"}, contracts::apply_rule_changes_checks, [&]() -> Result<std::vector<RuleEntry>> { /* augur-inject:contract-wrap:816c3ced */
   // `new Map(rules.map(r => [r.key, r.text]))`: insertion ordered, a repeated key keeps its first slot and last text.
   std::vector<std::pair<std::string, std::string>> next;
   auto find = [&](const std::string& key) {
@@ -123,7 +126,7 @@ Result<std::vector<RuleEntry>> applyRuleChanges(const std::vector<RuleEntry>& ru
   out.reserve(next.size());
   for (auto& [key, text] : next) out.push_back(RuleEntry{key, text});
   return out;
-}
+}, rules, changes); /* augur-inject:contract-end:816c3ced */ }
 
 Result<PlannedRevision> planRevision(const Variant& variant, const RevisionDraft& draft, const Stamp& stamp) {
   if (variant.projectCode != draft.projectCode || variant.id != draft.variantId) {

@@ -4,12 +4,14 @@
 
 #include "adoption-decisions/domain/decision-rules.hpp"
 #include "shared/text.hpp"
+#include "augur/contract_runtime.hpp" /* augur-inject:import:c8051dbf */
+#include "../../../contracts/plan-auto-decision.contract.hpp" /* augur-inject:contract-predicate:7f89ed9d */
 
 namespace conflux::adoption_decisions {
 
 Result<AdoptionDecision> planAutoDecision(const evolution_streams::Variant& variant, const AdoptionEvidence& evidence,
                                           const Assessment& assessment, const std::string& fingerprint,
-                                          const evolution_streams::Stamp& stamp) {
+                                          const evolution_streams::Stamp& stamp) { return ::augur::invoke_observed(::augur::ContractSpec{"C-24", "c4b717cb", "src/adoption-decisions/domain/auto-decision.cpp:10"}, contracts::plan_auto_decision_checks, [&]() -> Result<AdoptionDecision> { /* augur-inject:contract-wrap:c4b717cb */
   const auto& status = evidence.status;
   const auto& build = status.targetBuild;
   const auto& commit = status.targetCommit;
@@ -38,6 +40,6 @@ Result<AdoptionDecision> planAutoDecision(const evolution_streams::Variant& vari
   decision.origin = DecisionOrigin::System;
   decision.automation = AutomaticDecisionTrace{assessment.verdict, fingerprint, evidence.playtestIds, evidence.ratingIds};
   return decision;
-}
+}, variant, evidence, assessment, fingerprint, stamp); /* augur-inject:contract-end:c4b717cb */ }
 
 }  // namespace conflux::adoption_decisions

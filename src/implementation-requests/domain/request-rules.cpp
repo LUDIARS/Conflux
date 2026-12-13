@@ -3,6 +3,8 @@
 #include <algorithm>
 
 #include "shared/text.hpp"
+#include "augur/contract_runtime.hpp" /* augur-inject:import:93c1e3ae */
+#include "../../../contracts/next-spawn-action.contract.hpp" /* augur-inject:contract-predicate:129fd845 */
 
 namespace conflux::implementation_requests {
 
@@ -55,7 +57,7 @@ Result<RequestPlan> planRequest(const RequestContext& ctx, const RequestDraft& d
   return RequestPlan{RequestCreate{std::move(request)}};
 }
 
-SpawnAction nextSpawnAction(const ImplementationRequest& request) {
+SpawnAction nextSpawnAction(const ImplementationRequest& request) { return ::augur::invoke_observed(::augur::ContractSpec{"C-10", "1c5d07e1", "src/implementation-requests/domain/request-rules.cpp:58"}, contracts::next_spawn_action_checks, [&]() -> SpawnAction { /* augur-inject:contract-wrap:1c5d07e1 */
   switch (request.state) {
     case RequestState::Pending:
     case RequestState::NotSent:
@@ -68,7 +70,7 @@ SpawnAction nextSpawnAction(const ImplementationRequest& request) {
       return SpawnAction::None;
   }
   return SpawnAction::None;
-}
+}, request); /* augur-inject:contract-end:1c5d07e1 */ }
 
 ImplementationRequest markRequested(const ImplementationRequest& request, const std::string& at) {
   ImplementationRequest next = request;

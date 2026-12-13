@@ -6,6 +6,8 @@
 
 #include "shared/js-number.hpp"
 #include "shared/text.hpp"
+#include "augur/contract_runtime.hpp" /* augur-inject:import:e2f3b3f1 */
+#include "../../../contracts/summarize-ratings.contract.hpp" /* augur-inject:contract-predicate:d2e0b986 */
 
 namespace conflux::play_feedback {
 
@@ -40,7 +42,7 @@ Result<Rating> planRating(const std::optional<project_workspaces::RatingScale>& 
   return rating;
 }
 
-std::vector<BuildRatingSummary> summarizeRatings(const std::vector<Rating>& ratings, const std::optional<std::string>& currentBuildId) {
+std::vector<BuildRatingSummary> summarizeRatings(const std::vector<Rating>& ratings, const std::optional<std::string>& currentBuildId) { return ::augur::invoke_observed(::augur::ContractSpec{"C-6", "4c752917", "src/play-feedback/domain/rating-rules.cpp:43"}, contracts::summarize_ratings_checks, [&]() -> std::vector<BuildRatingSummary> { /* augur-inject:contract-wrap:4c752917 */
   // Map<buildId, Rating[]> in first-seen order.
   std::vector<std::pair<std::string, std::vector<const Rating*>>> groups;
   for (const auto& r : ratings) {
@@ -99,7 +101,7 @@ std::vector<BuildRatingSummary> summarizeRatings(const std::vector<Rating>& rati
   std::vector<BuildRatingSummary> out;
   for (auto& k : keyed) out.push_back(std::move(k.first));
   return out;
-}
+}, ratings, currentBuildId); /* augur-inject:contract-end:4c752917 */ }
 
 void to_json(Json& j, const BuildRatingSummary& v) {
   j = Json::object();

@@ -2,10 +2,12 @@
 
 #include <map>
 #include <set>
+#include "augur/contract_runtime.hpp" /* augur-inject:import:341181c2 */
+#include "../../../contracts/project-flow-graph.contract.hpp" /* augur-inject:contract-predicate:a2ac0b0b */
 
 namespace conflux::evolution_streams {
 
-FlowGraph projectFlowGraph(const FlowGraphInput& input) {
+FlowGraph projectFlowGraph(const FlowGraphInput& input) { return ::augur::invoke_observed(::augur::ContractSpec{"C-3", "c7258113", "src/evolution-streams/domain/flow-graph.cpp:8"}, contracts::project_flow_graph_checks, [&]() -> FlowGraph { /* augur-inject:contract-wrap:c7258113 */
   std::map<std::string, const Tide*> tideById;
   for (const auto& t : input.tides) tideById[t.id] = &t;  // later duplicates win, as in `new Map`
   std::set<std::string> variantIds;
@@ -37,7 +39,7 @@ FlowGraph projectFlowGraph(const FlowGraphInput& input) {
     graph.edges.push_back(MergedEdge{merge.variantId, OFFICIAL_NODE_ID, merge.integration});
   }
   return graph;
-}
+}, input); /* augur-inject:contract-end:c7258113 */ }
 
 const std::string& nodeId(const GraphNode& node) {
   return std::visit([](const auto& n) -> const std::string& { return n.id; }, node);

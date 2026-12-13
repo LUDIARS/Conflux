@@ -1,6 +1,8 @@
 #include "playable-results/domain/deploy-authorization.hpp"
 
 #include <algorithm>
+#include "augur/contract_runtime.hpp" /* augur-inject:import:7b980eeb */
+#include "../../../contracts/authorize-deploy.contract.hpp" /* augur-inject:contract-predicate:d910c429 */
 
 namespace conflux::playable_results {
 
@@ -12,7 +14,7 @@ bool contains(const std::vector<std::string>& list, const std::string& value) {
 
 }  // namespace
 
-Result<AuthorizedDeploy> authorizeDeploy(const DeployAuthorizationInput& input) {
+Result<AuthorizedDeploy> authorizeDeploy(const DeployAuthorizationInput& input) { return ::augur::invoke_observed(::augur::ContractSpec{"C-13", "fc3a3bad", "src/playable-results/domain/deploy-authorization.cpp:15"}, contracts::authorize_deploy_checks, [&]() -> Result<AuthorizedDeploy> { /* augur-inject:contract-wrap:fc3a3bad */
   const auto& settings = input.settings;
   const auto& command = input.command;
   if (const auto* unavailable = std::get_if<IdentityUnavailable>(&input.identity)) {
@@ -44,7 +46,7 @@ Result<AuthorizedDeploy> authorizeDeploy(const DeployAuthorizationInput& input) 
     return fail("build_not_succeeded", "成功したビルドの成果物だけデプロイできます");
   }
   return AuthorizedDeploy{identity.actorId, identity.roles, *artifact, *build, command.environment};
-}
+}, input); /* augur-inject:contract-end:fc3a3bad */ }
 
 Deployment newDeployment(const AuthorizedDeploy& auth, const DeployStamp& stamp) {
   Deployment d;
