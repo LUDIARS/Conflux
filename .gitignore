@@ -6,3 +6,4 @@ data/
 /build/
 /build-*/
 /bin/
+tools/parity/out/
