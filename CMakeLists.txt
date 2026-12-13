@@ -45,6 +45,13 @@ if(WIN32)
 endif()
 
 add_executable(conflux ${CMAKE_SOURCE_DIR}/src/main.cpp)
+# Excubitor starts `bin/conflux` from the checkout (excubitor.catalog.yaml), whatever the
+# generator: single- and multi-config builds both place the binary there.
+set_target_properties(conflux PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/bin)
+foreach(cfg Debug Release RelWithDebInfo MinSizeRel)
+  string(TOUPPER ${cfg} CFG)
+  set_target_properties(conflux PROPERTIES RUNTIME_OUTPUT_DIRECTORY_${CFG} ${CMAKE_SOURCE_DIR}/bin)
+endforeach()
 target_link_libraries(conflux PRIVATE conflux_core)
 target_compile_options(conflux PRIVATE ${CONFLUX_WARNINGS})
 
