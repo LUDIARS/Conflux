@@ -1,5 +1,6 @@
 #include "shared/runtime.hpp"
 
+#include <charconv>
 #include <chrono>
 #include <cstdio>
 #include <mutex>
@@ -50,21 +51,37 @@ std::string isoFromEpochMs(long long epochMs) {
 }
 
 long long epochMsFromIso(const std::string& iso) {
+  // `YYYY-MM-DDTHH:MM:SS[.fff…][Z]`, the toISOString form (year may carry a sign).
+  const char* p = iso.data();
+  const char* const end = p + iso.size();
+  auto number = [&](auto& out) {
+    const auto r = std::from_chars(p, end, out);
+    if (r.ec != std::errc{} || r.ptr == p) return false;
+    p = r.ptr;
+    return true;
+  };
+  auto expect = [&](char c) {
+    if (p == end || *p != c) return false;
+    ++p;
+    return true;
+  };
   long long y = 0;
   unsigned mo = 0, d = 0, h = 0, mi = 0, s = 0, ms = 0;
-  int consumed = 0;
-  if (std::sscanf(iso.c_str(), "%lld-%u-%uT%u:%u:%u%n", &y, &mo, &d, &h, &mi, &s, &consumed) < 6) return -1;
-  const char* rest = iso.c_str() + consumed;
-  if (*rest == '.') {
-    ++rest;
+  if (p != end && *p == '+') ++p;
+  if (!(number(y) && expect('-') && number(mo) && expect('-') && number(d) && expect('T') && number(h) && expect(':') && number(mi) &&
+        expect(':') && number(s))) {
+    return -1;
+  }
+  if (p != end && *p == '.') {
+    ++p;
     unsigned scale = 100;
-    while (*rest >= '0' && *rest <= '9') {
-      ms += static_cast<unsigned>(*rest - '0') * scale;
+    while (p != end && *p >= '0' && *p <= '9') {
+      ms += static_cast<unsigned>(*p - '0') * scale;
       scale /= 10;
-      ++rest;
+      ++p;
     }
   }
-  if (*rest != 'Z' && *rest != '\0') return -1;
+  if (p != end && !(*p == 'Z' && p + 1 == end)) return -1;
   if (mo < 1 || mo > 12 || d < 1 || d > 31) return -1;
   return daysFromCivil(y, mo, d) * 86400000LL + h * 3600000LL + mi * 60000LL + s * 1000LL + ms;
 }
