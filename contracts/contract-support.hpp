@@ -1,7 +1,7 @@
 #pragma once
 /**
  * Helpers shared by the C++ predicate headers (`*.contract.hpp`). They reproduce the small
- * pieces of JavaScript the TypeScript predicates (`*.contract.ts`) relied on, so each C++
+ * pieces of JavaScript the former TypeScript predicates relied on, so each C++
  * predicate makes the same checks and reports the same failure message.
  */
 #include <string>

@@ -3,6 +3,8 @@
 #include <cmath>
 
 #include "adapters/js-semantics.hpp"
+#include "shared/js-number.hpp"
+#include "shared/text.hpp"
 
 namespace conflux::adapters::config {
 

@@ -9,8 +9,8 @@ const ISO_TS = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z/g;
 const HEX64 = /\b[0-9a-f]{64}\b/g;
 
 /**
- * Keys whose arrays the TS service sorts by generated id (adoption-evidence.ts / auto-decision.ts
- * / auto-evaluate.ts sort rating, artifact and playtest ids). With random uuids that order is
+ * Keys whose arrays the service sorts by generated id (adoption-evidence / auto-decision /
+ * auto-evaluate sort rating, artifact and playtest ids). With random uuids that order is
  * random, so these arrays are compared as sets (sorted after normalization).
  */
 const ID_SORTED_KEYS = new Set(['ratingIds', 'artifactIds', 'playtestIds']);

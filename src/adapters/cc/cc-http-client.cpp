@@ -5,6 +5,7 @@
 
 #include "adapters/http/responses.hpp"
 #include "adapters/js-semantics.hpp"
+#include "shared/text.hpp"
 
 namespace conflux::adapters::cc {
 

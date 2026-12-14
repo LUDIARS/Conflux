@@ -1,4 +1,4 @@
-// Port of outcome-intake.test.ts. The TS test drives the HTTP app (createApp) and the real Cc
+// Port of the TS outcome-intake test. The TS test drives the HTTP app (createApp) and the real Cc
 // management-events gateway over a stubbed fetch. The Web UI is not ported and the JSON API / Cc
 // gateway are other adapters, so this port drives the same use cases the routes call
 // (ingestBuildEvent, decideAdoption, recordPlaytestResult, deliverDueSignals) with the same data:

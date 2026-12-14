@@ -1,4 +1,4 @@
-// Port of hook-auth.test.ts. The `node server hook intake without a token` cases run the real
+// Port of the TS hook-auth test. The `node server hook intake without a token` cases run the real
 // Portus server (http-server.hpp) over createApp with a seeded project, as TS ran node-server.
 #include <doctest/doctest.h>
 

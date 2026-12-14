@@ -1,6 +1,6 @@
 #pragma once
 /**
- * CcTransport over portus::fetch: the C++ stand-in for the global `fetch` main.ts handed to
+ * CcTransport over portus::fetch: the C++ stand-in for the global `fetch` the TS main handed to
  * CcHttpClient. Blocking; safe to call from many threads at once (one connection per exchange,
  * `Connection: close`).
  *

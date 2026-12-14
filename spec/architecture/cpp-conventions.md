@@ -2,6 +2,8 @@
 
 Conflux は TypeScript から C++20 へ移植した。層構成・ドメイン境界・不変条件は
 [overview.md](overview.md) のまま変えない。この文書は TS の書き方を C++ でどう表すかの正本。
+TS 版は `33434b2` を最後にリポジトリから削除した。TS 版との HTTP の一致は [tools/parity](../../tools/parity/README.md)
+で、その commit の git worktree を基準に確かめる。
 
 ## ビルド
 
@@ -74,6 +76,15 @@ Conflux は TypeScript から C++20 へ移植した。層構成・ドメイン�
 - `to_json` のキー順は TS の生成リテラルの順。TS が保存済みレコードをスプレッドで更新する型
   (`{ ...build, failureSummary }` で後から付くキーは末尾に来る) は `JsKeyOrder keyOrder{}`
   (shared/js-key-order.hpp) を持ち、`from_json` で保存時の順を覚えて `to_json` で「覚えた順 → 新しいキー」に並べ直す。
+
+## JS 互換の部品
+
+- TS が暗黙に頼っていた JavaScript の文字列・数値の意味は 1 か所にだけ書く。
+  - `shared/text.hpp`: UTF-16 長・`String#trim`・`/\s/`・UTF-16 順の比較・UTF-8 の符号位置の読み書き
+    (`nextCodePoint` / `appendUtf8`)。domain・adapter・契約述語の共用。
+  - `shared/js-number.hpp`: `String(n)`・`Number(text)`・`Math.round`・`Number.isInteger` など。
+  - `adapters/js-semantics.hpp`: 境界でだけ要るもの (`TextDecoder` 相当の UTF-8 置換復号、
+    `encode/decodeURIComponent`、ASCII の小文字化)。domain からは使わない。
 
 ## テスト
 

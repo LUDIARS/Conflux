@@ -18,9 +18,9 @@ Cf Flow の有効/無効 (`project_codes.conflux_flow`) と役職の正本は Cc
 
 ## 実装
 
-`src/project-workspaces/domain/{model,workspace-rules,flow-observation}.ts`、`ports.ts`、
-`application/workspace-use-cases.ts`。設定 API: `PUT /api/projects/:code`、Cc 再照会:
-`POST /api/projects/:code/flow-status/refresh`。テスト: `tests/project-workspaces/*.test.ts`。
+`src/project-workspaces/domain/{model,workspace-rules,flow-observation}.{hpp,cpp}`、`ports.hpp`、
+`application/workspace-use-cases.{hpp,cpp}`。設定 API: `PUT /api/projects/:code`、Cc 再照会:
+`POST /api/projects/:code/flow-status/refresh`。テスト: `tests/project-workspaces/*.test.cpp`。
 
 ## 未配備
 

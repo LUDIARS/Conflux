@@ -2,7 +2,8 @@
 // Runs the parity scenario against one Conflux implementation.
 //
 //   node tools/parity/run.mjs <label> [--with-ui] -- <command...>
-//   e.g. node tools/parity/run.mjs ts-a -- node src/main.ts
+//   e.g. node tools/parity/run.mjs cpp -- ./bin/conflux
+//        node tools/parity/run.mjs ts -- node ../conflux-ts/src/main.ts   (TS reference: git worktree of 33434b2)
 //
 // Starts fake-cc and the service (fresh data dir, free ports), runs scenario.mjs, waits for the
 // management-feed outbox to drain, stops the service and writes tools/parity/out/<label>/:
@@ -24,7 +25,7 @@ const REPO = resolve(HERE, '..', '..');
 export const HOOK_TOKEN = 'parity-hook-token-0123456789abcdef0123456789';
 const STATE_FILE = 'conflux-state.json';
 
-/** Every route the TS service registers (src/adapters/http/**), for the coverage report. */
+/** Every route the TS reference registered (the C++ service has the same minus the Web UI), for the coverage report. */
 const ROUTES = [
   ['GET', '/health'],
   // JSON API

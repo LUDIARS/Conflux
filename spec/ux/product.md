@@ -29,6 +29,10 @@ UX 原典: [CDGD - チャット・ドリブン・ゲーム・デベロップメ�
 コンセプト・改修履歴・ルール差分・コメント/評価・成果物・作業依頼・合流判断を同じ画面に並べる。
 グラフの選択対象と詳細の対象は常に同じ亜流 id から引く (CF-GRAPH-001)。
 
+**C++ 版 (2026-12-13〜) は Web UI を提供しない。** 上の画面は TS 版の Web UI のもので、C++ 版では
+同じ内容を JSON API (`GET /api/projects/:code/overview` ほか) で返すだけになっている。グラフと詳細の画面は
+後続の Tela オーバーレイ UI (未実装) が受け持つ。下記「Web UI と Tela オーバーレイ UI」を参照。
+
 ## Web UI と Tela オーバーレイ UI (Pf CF-WEB-001 / CF-DESIGN-001 追記)
 
 人間の指示 (2026-09-18): 「Conflux は WebUI と Tela のオーバーレイ UI の両方を持つ。まずは WebUI 対応。スマホにも対応。」
@@ -44,6 +48,9 @@ UX 原典: [CDGD - チャット・ドリブン・ゲーム・デベロップメ�
 - Tela: ホスト接続とオーバーレイ表示は **後続 (今回範囲外・未実装)**。
 - 受入基準案 (幅 320/390/768/1280px、44px タップ領域、16px 入力、label/focus/keyboard、長文・多数ノード・
   空状態・通信失敗) と実装の対応は `spec/feature/web-ui.md`。**ブラウザ・実機での UX 達成確認は未実施。**
+- **2026-12-13 追記: Web UI は廃止。** C++ への移植で人間の方針 (「UI は不要」) により Web UI を移さなかった
+  (CF-WEB-001 廃止、[web-ui.md](../feature/web-ui.md))。C++ 版は JSON API・Cc フック・health だけを提供し、
+  上の Web の体験は提供しない。Tela は従来どおり後続。
 
 ## 人間が確定した要件 (Pf CF-DESIGN-001「人間が指定した機能」)
 
@@ -76,7 +83,7 @@ UX 原典: [CDGD - チャット・ドリブン・ゲーム・デベロップメ�
 
 | 未決 | Cf 実装での扱い |
 |---|---|
-| デプロイを許す Cc 役職名 (`DeploySettings.managerRoles`) | Cc に役職照会 API と役職語彙が無い (`cc-identity-gateway.ts` は未定義前提で常に `unavailable`)。空のままで、デプロイは拒否され続ける |
+| デプロイを許す Cc 役職名 (`DeploySettings.managerRoles`) | Cc に役職照会 API と役職語彙が無い (`cc-identity-gateway.{hpp,cpp}` は未定義前提で常に `unavailable`)。空のままで、デプロイは拒否され続ける |
 
 ## 未配備の表示
 

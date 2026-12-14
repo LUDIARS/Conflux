@@ -8,7 +8,7 @@
 using namespace conflux;
 using namespace conflux::adoption_decisions;
 
-// decision.test.ts drives decideAdoption / recordIntegration (src/adoption-decisions/application) and
+// The TS decision test drives decideAdoption / recordIntegration (src/adoption-decisions/application) and
 // loadProjectOverview (src/evolution-streams/application) over seeded stores. Those use-case paths
 // belong to the application-layer port. Ported here: every assertion on domain behaviour, driven
 // through the domain functions those use cases call (planDecision, applyIntegrationReport,

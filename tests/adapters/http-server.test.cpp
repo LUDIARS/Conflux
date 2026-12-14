@@ -1,6 +1,6 @@
 // Real-socket tests for the Portus-backed listener (src/adapters/http/http-server.hpp), the
-// C++ replacement of node-server.ts (no TS test file of its own: node-server was exercised
-// through hook-auth.test.ts and the parity harness).
+// C++ replacement of the TS node-server (which had no test file of its own: it was exercised
+// through the TS hook-auth test and the parity harness).
 #include <doctest/doctest.h>
 
 #include <atomic>

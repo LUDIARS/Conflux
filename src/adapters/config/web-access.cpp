@@ -4,6 +4,7 @@
 
 #include "adapters/http/url-host.hpp"
 #include "adapters/js-semantics.hpp"
+#include "shared/text.hpp"
 
 namespace conflux::adapters::config {
 

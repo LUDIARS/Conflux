@@ -1,6 +1,6 @@
 #pragma once
 /**
- * Portus-backed HTTP/1.1 listener: the C++ counterpart of node-server.ts. It only hands
+ * Portus-backed HTTP/1.1 listener: the C++ counterpart of the TS version's node-server. It only hands
  * requests to the transport-neutral conflux Router; routing, 404/405 and query semantics
  * stay in Conflux (cpp-conventions.md).
  *
@@ -36,7 +36,7 @@ class LoopThread;
 
 namespace conflux::adapters::http {
 
-/** Same limit as node-server.ts. */
+/** Same limit as the TS version's node-server. */
 inline constexpr std::size_t MAX_BODY_BYTES = 1'000'000;
 
 /** Deepest path (non-empty segments) that reaches the conflux Router; deeper paths get Portus' text 404. */

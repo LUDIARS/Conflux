@@ -1,6 +1,6 @@
 // C++-only tests for the transport-neutral HTTP pieces whose TS behaviour came from the JS
 // runtime (URLSearchParams, new URL, JSON.parse/stringify, decodeURIComponent, RegExp) and was
-// exercised only through createApp in http-app.test.ts.
+// exercised only through createApp in the TS http-app test.
 #include <doctest/doctest.h>
 
 #include "adapters/http/http-types.hpp"
@@ -8,6 +8,8 @@
 #include "adapters/http/responses.hpp"
 #include "adapters/http/router.hpp"
 #include "adapters/js-semantics.hpp"
+#include "shared/js-number.hpp"
+#include "shared/text.hpp"
 
 using namespace conflux;
 using namespace conflux::adapters;
@@ -213,5 +215,15 @@ TEST_SUITE("js semantics") {
     CHECK_THROWS_AS(decodeURIComponent("%ED%A0%80"), UriError);
     CHECK(decodeUtf8Lossy("a\xF0\x9F\x98") == "a\xEF\xBF\xBD");
     CHECK(decodeUtf8Lossy("\xEF\xBB\xBFx", true) == "x");
+  }
+
+  TEST_CASE("raw config bytes: invalid UTF-8 reads as U+FFFD, one code unit per byte") {
+    // Env values reach the adapters undecoded. An overlong space is not whitespace, an encoded
+    // surrogate is three units, and different invalid bytes still compare unequal.
+    CHECK(jsTrim("\xC0\xA0x\xC0\xA0") == "\xC0\xA0x\xC0\xA0");
+    CHECK(utf16Length("\xED\xA0\x80") == 3);
+    CHECK(utf16Length("\xF5\x80\x80\x80") == 4);
+    CHECK(utf16Compare("\xFF", "\xFE") > 0);
+    CHECK(utf16Compare("a\xFF", "a\xFF") == 0);
   }
 }

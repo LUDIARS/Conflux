@@ -1,4 +1,4 @@
-// Port of storage-and-config.test.ts.
+// Port of the TS storage-and-config test.
 #include <doctest/doctest.h>
 
 #include <filesystem>

@@ -1,5 +1,5 @@
 #pragma once
-/** Port of tests/support/seed.ts. */
+/** Port of the TS test seed data. */
 #include <optional>
 #include <stdexcept>
 #include <string>

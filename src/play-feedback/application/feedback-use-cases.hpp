@@ -53,7 +53,7 @@ struct RateInput {
 Result<Rating> rateVariant(const FeedbackDeps& deps, const RateInput& input, CommentSource source = CommentSource::CfUi);
 
 /**
- * TS `DebugPostInput` of feedback-use-cases.ts. Renamed because the domain's debug-intake already
+ * `DebugPostInput` of the TS version's feedback use cases. Renamed because the domain's debug-intake already
  * declares a `DebugPostInput` in this namespace.
  */
 struct DebugFeedbackInput {

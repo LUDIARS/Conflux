@@ -2,45 +2,63 @@
 
 namespace conflux {
 
-namespace {
-
-/** Decodes one code point at `i`, advancing `i`. Invalid bytes decode as themselves (one unit). */
-char32_t decode(std::string_view s, std::size_t& i) {
-  const auto b0 = static_cast<unsigned char>(s[i]);
-  auto cont = [&](std::size_t k) -> int {
-    if (i + k >= s.size()) return -1;
-    const auto b = static_cast<unsigned char>(s[i + k]);
-    return (b & 0xC0) == 0x80 ? (b & 0x3F) : -1;
-  };
-  if (b0 < 0x80) {
-    i += 1;
-    return b0;
+void appendUtf8(std::string& out, char32_t cp) {
+  if (cp < 0x80) {
+    out.push_back(static_cast<char>(cp));
+  } else if (cp < 0x800) {
+    out.push_back(static_cast<char>(0xC0 | (cp >> 6)));
+    out.push_back(static_cast<char>(0x80 | (cp & 0x3F)));
+  } else if (cp < 0x10000) {
+    out.push_back(static_cast<char>(0xE0 | (cp >> 12)));
+    out.push_back(static_cast<char>(0x80 | ((cp >> 6) & 0x3F)));
+    out.push_back(static_cast<char>(0x80 | (cp & 0x3F)));
+  } else {
+    out.push_back(static_cast<char>(0xF0 | (cp >> 18)));
+    out.push_back(static_cast<char>(0x80 | ((cp >> 12) & 0x3F)));
+    out.push_back(static_cast<char>(0x80 | ((cp >> 6) & 0x3F)));
+    out.push_back(static_cast<char>(0x80 | (cp & 0x3F)));
   }
-  if ((b0 & 0xE0) == 0xC0) {
-    const int c1 = cont(1);
-    if (c1 >= 0) {
-      i += 2;
-      return static_cast<char32_t>(((b0 & 0x1F) << 6) | c1);
-    }
-  } else if ((b0 & 0xF0) == 0xE0) {
-    const int c1 = cont(1);
-    const int c2 = c1 >= 0 ? cont(2) : -1;
-    if (c2 >= 0) {
-      i += 3;
-      return static_cast<char32_t>(((b0 & 0x0F) << 12) | (c1 << 6) | c2);
-    }
-  } else if ((b0 & 0xF8) == 0xF0) {
-    const int c1 = cont(1);
-    const int c2 = c1 >= 0 ? cont(2) : -1;
-    const int c3 = c2 >= 0 ? cont(3) : -1;
-    if (c3 >= 0) {
-      i += 4;
-      return static_cast<char32_t>(((b0 & 0x07) << 18) | (c1 << 12) | (c2 << 6) | c3);
-    }
-  }
-  i += 1;
-  return b0;
 }
+
+char32_t nextCodePoint(std::string_view s, std::size_t& i) {
+  const auto b0 = static_cast<unsigned char>(s[i]);
+  std::size_t n = 0;
+  char32_t cp = 0;
+  char32_t min = 0;
+  if (b0 < 0x80) {
+    ++i;
+    return b0;
+  } else if (b0 >= 0xC2 && b0 <= 0xDF) {
+    n = 1, cp = b0 & 0x1F, min = 0x80;
+  } else if (b0 >= 0xE0 && b0 <= 0xEF) {
+    n = 2, cp = b0 & 0x0F, min = 0x800;
+  } else if (b0 >= 0xF0 && b0 <= 0xF4) {
+    n = 3, cp = b0 & 0x07, min = 0x10000;
+  } else {
+    ++i;
+    return 0xFFFD;
+  }
+  if (i + n >= s.size()) {
+    ++i;
+    return 0xFFFD;
+  }
+  for (std::size_t k = 1; k <= n; ++k) {
+    const auto b = static_cast<unsigned char>(s[i + k]);
+    if ((b & 0xC0) != 0x80) {
+      ++i;
+      return 0xFFFD;
+    }
+    cp = (cp << 6) | (b & 0x3F);
+  }
+  if (cp < min || cp > 0x10FFFF || (cp >= 0xD800 && cp <= 0xDFFF)) {
+    ++i;
+    return 0xFFFD;
+  }
+  i += n + 1;
+  return cp;
+}
+
+namespace {
 
 std::size_t unitsOf(char32_t cp) { return cp >= 0x10000 ? 2 : 1; }
 
@@ -51,7 +69,7 @@ char32_t leadUnit(char32_t cp) { return cp >= 0x10000 ? static_cast<char32_t>(0x
 
 std::size_t utf16Length(std::string_view utf8) {
   std::size_t n = 0;
-  for (std::size_t i = 0; i < utf8.size();) n += unitsOf(decode(utf8, i));
+  for (std::size_t i = 0; i < utf8.size();) n += unitsOf(nextCodePoint(utf8, i));
   return n;
 }
 
@@ -70,7 +88,7 @@ std::string jsTrim(std::string_view utf8) {
   std::size_t end = 0;
   for (std::size_t i = 0; i < utf8.size();) {
     const std::size_t start = i;
-    if (!isJsWhitespace(decode(utf8, i))) {
+    if (!isJsWhitespace(nextCodePoint(utf8, i))) {
       if (begin == utf8.size()) begin = start;
       end = i;
     }
@@ -85,7 +103,7 @@ std::string collapseJsWhitespace(std::string_view utf8) {
   bool inSpace = false;
   for (std::size_t i = 0; i < utf8.size();) {
     const std::size_t start = i;
-    if (isJsWhitespace(decode(utf8, i))) {
+    if (isJsWhitespace(nextCodePoint(utf8, i))) {
       if (!inSpace) out.push_back(' ');
       inSpace = true;
     } else {
@@ -101,7 +119,7 @@ std::string utf16Prefix(std::string_view utf8, std::size_t maxUnits) {
   std::size_t i = 0;
   while (i < utf8.size()) {
     std::size_t next = i;
-    const std::size_t u = unitsOf(decode(utf8, next));
+    const std::size_t u = unitsOf(nextCodePoint(utf8, next));
     if (units + u > maxUnits) break;
     units += u;
     i = next;
@@ -113,9 +131,16 @@ int utf16Compare(std::string_view a, std::string_view b) {
   std::size_t i = 0;
   std::size_t j = 0;
   while (i < a.size() && j < b.size()) {
-    const char32_t ca = decode(a, i);
-    const char32_t cb = decode(b, j);
-    if (ca == cb) continue;
+    const std::size_t ai = i;
+    const std::size_t bj = j;
+    const char32_t ca = nextCodePoint(a, i);
+    const char32_t cb = nextCodePoint(b, j);
+    if (ca == cb) {
+      // U+FFFD may stand for different invalid bytes: keep unequal strings unequal.
+      const int raw = a.substr(ai, i - ai).compare(b.substr(bj, j - bj));
+      if (raw != 0) return raw < 0 ? -1 : 1;
+      continue;
+    }
     const char32_t la = leadUnit(ca);
     const char32_t lb = leadUnit(cb);
     if (la != lb) return la < lb ? -1 : 1;

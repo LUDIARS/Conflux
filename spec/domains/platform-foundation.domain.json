@@ -1,26 +1,32 @@
 {
   "name": "platform-foundation",
-  "description": "基盤 (platform): 共有カーネル (Result/時刻/ID)、状態保存・Cc HTTP・デプロイの adapter、HTTP/HTML 配信面 (Web UI の表示・入力 adapter)、設定読込と composition root。業務判断は持たない。",
+  "description": "基盤 (platform): 共有カーネル (Result/時刻/ID/JS 互換の文字列・数値)、状態保存・Cc HTTP・デプロイの adapter、HTTP 配信面 (JSON API・フック・health。C++ 版は Web UI を持たない)、設定読込と composition root、C++ のビルド定義 (CMake・LUDIARS submodule) と TS 版との parity 道具。業務判断は持たない。",
   "presetRules": [],
   "templateRules": [],
   "membership": [
     { "pathPattern": "(^|/)src/shared/[^/]+$" },
-    { "pathPattern": "(^|/)src/adapters/(?:.*/)?[^/]+$" },
-    { "pathPattern": "(^|/)src/main\\.ts$" },
+    { "pathPattern": "(^|/)src/adapters/(?!cc/cc-management-events-gateway\\.)(?:.*/)?[^/]+$" },
+    { "pathPattern": "(^|/)src/main\\.cpp$" },
     { "pathPattern": "(^|/)tests/shared/[^/]+$" },
     { "pathPattern": "(^|/)tests/adapters/(?:.*/)?[^/]+$" },
     { "pathPattern": "(^|/)tests/support/[^/]+$" },
+    { "pathPattern": "^tests/test-main\\.cpp$" },
     { "pathPattern": "(^|/)contracts/[^/]+$" },
-    { "pathPattern": "^spec/(ux|architecture|tasks)/[^/]+$" },
+    { "pathPattern": "^include/augur/[^/]+$" },
+    { "pathPattern": "^cmake/[^/]+$" },
+    { "pathPattern": "^lib/[^/]+$" },
+    { "pathPattern": "^tools/parity/[^/]+$" },
+    { "pathPattern": "^spec/(ux|architecture|tasks|plan)/[^/]+$" },
     { "pathPattern": "^spec/feature/web-ui\\.md$" },
     { "pathPattern": "^spec/domains/platform-foundation\\.domain\\.json$" },
-    { "pathPattern": "^(package\\.json|tsconfig\\.json|\\.gitignore|\\.gitattributes|README\\.md|augur\\.contracts\\.json|cc\\.acceptance\\.json|excubitor\\.catalog\\.yaml)$" }
+    { "pathPattern": "^(CMakeLists\\.txt|\\.gitignore|\\.gitattributes|\\.gitmodules|\\.revisor-version|README\\.md|augur\\.contracts\\.json|augur\\.inject\\.json|cc\\.acceptance\\.json|excubitor\\.catalog\\.yaml)$" }
   ],
-  "cardTemplate": "Summarise the \"platform-foundation\" domain: shared kernel, storage/Cc/deploy adapters, HTTP+HTML delivery surface and composition root. No business decisions live here.",
+  "cardTemplate": "Summarise the \"platform-foundation\" domain: shared kernel, storage/Cc/deploy adapters, the HTTP delivery surface (JSON API, hooks, health; no Web UI in the C++ version), composition root, CMake build and pinned LUDIARS submodules. No business decisions live here.",
   "specRefs": [
     "spec/ux/product.md",
     "spec/architecture/overview.md",
+    "spec/architecture/cpp-conventions.md",
     "spec/architecture/cc-integration.md",
-    "spec/feature/web-ui.md"
+    "spec/architecture/service-operation.md"
   ]
 }

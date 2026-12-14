@@ -17,9 +17,9 @@ Cf で選んだ project/潮流/亜流から Cc harness へ渡す選択 `{project
 
 ## 実装
 
-`src/flow-isolation/domain/{selection,selection-record}.ts`、`ports.ts`、`application/selection-use-cases.ts`、
-Cc adapter `src/adapters/cc/cc-harness-gateway.ts`。API: `POST /api/projects/:code/selections`。
-テスト: `tests/flow-isolation/selection.test.ts`, `tests/adapters/cc-gateways.test.ts`。
+`src/flow-isolation/domain/{selection,selection-record}.{hpp,cpp}`、`ports.hpp`、`application/selection-use-cases.{hpp,cpp}`、
+Cc adapter `src/adapters/cc/cc-harness-gateway.{hpp,cpp}`。API: `POST /api/projects/:code/selections`。
+テスト: `tests/flow-isolation/selection.test.cpp`, `tests/adapters/cc-gateways.test.cpp`。
 
 ## 作業の起点 (2026-09-26 確定)
 

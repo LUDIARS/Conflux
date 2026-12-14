@@ -1,4 +1,4 @@
-// C++-only: signal-delivery-loop.ts has no TS test. Checks the timer semantics the port keeps:
+// C++-only: the TS signal-delivery loop had no test. Checks the timer semantics the port keeps:
 // passes run on the interval, a throwing pass is reported and the loop continues, stop() waits.
 #include <doctest/doctest.h>
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Fake Concordia (Cc) for the Conflux parity harness.
 //
-// Implements every Cc route the Conflux adapters call (src/adapters/cc/*.ts) with
+// Implements every Cc route the Conflux adapters call (src/adapters/cc/*.cpp; the TS reference at 33434b2) with
 // deterministic responses, and appends every received request to a JSONL log so two
 // implementations can be compared on what they sent to Cc.
 //
@@ -13,8 +13,8 @@ import { createServer } from 'node:http';
 
 /** Route paths the harness configures through CONFLUX_CC_*_PATH. */
 export const FAKE_CC_PATHS = Object.freeze({
-  projectCodes: '/v1/project-codes', // fixed in cc-project-registry.ts
-  harnessSelect: '/v1/harness/conflux/select', // fixed in cc-harness-gateway.ts
+  projectCodes: '/v1/project-codes', // fixed in cc-project-registry
+  harnessSelect: '/v1/harness/conflux/select', // fixed in cc-harness-gateway
   spawn: '/v1/conflux/spawns',
   spawnLookup: '/v1/conflux/spawns/lookup',
   build: '/v1/conflux/builds',

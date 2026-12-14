@@ -12,7 +12,7 @@ namespace {
 
 const std::string now = "2026-09-18T00:00:00.000Z";
 
-/** tests/support/fixtures.ts workspaceInput(). */
+/** workspaceInput() of the TS test fixtures. */
 WorkspaceSettingsInput workspaceInput() {
   WorkspaceSettingsInput in;
   in.projectCode = "KD";

@@ -1,4 +1,4 @@
-// Port of autonomous-adoption-api.test.ts.
+// Port of the TS autonomous-adoption-api test.
 #include <doctest/doctest.h>
 
 #include <chrono>

@@ -1,4 +1,4 @@
-// Port of tests/adapters/cc-gateways.test.ts. The TS tests passed a fake fetchImpl; here a fake
+// Port of the TS cc-gateways test. The TS tests passed a fake fetchImpl; here a fake
 // CcTransport records each request (URL, method, headers, body) and answers it. Generic client
 // classification lives in cc-http-client.test.cpp; these cases cover the gateways themselves.
 #include <doctest/doctest.h>

@@ -9,7 +9,7 @@ playable-results が持つ。Gen5 Step2 は Actio `actio:3363b4c3-d670-4f25-8c70
 
 ## 契約 CF-MGMT-01
 
-- 保存できたコメント・返信・AI 要約・評価 (Cf UI とデバッグ画面の両方) を 1 件ずつ outbox
+- 保存できたコメント・返信・AI 要約・評価 (Cf の API とデバッグ画面の両方) を 1 件ずつ outbox
   (`signals` コレクション) に積む。キーは `cf:comment:<id>` / `cf:rating:<id>` で、同じ記録は 1 回だけ積む。
 - 採否は `kind=adoption`、`cf:adoption:<decisionId>`、現行の人間判断は `origin=human`。
   REST API と Web フォームの双方で、判断・理由・判断者と対象コミット（指定時）を伝え、判断時刻を使う。
@@ -37,13 +37,13 @@ playable-results が持つ。Gen5 Step2 は Actio `actio:3363b4c3-d670-4f25-8c70
 
 ## 実装
 
-- `src/cc-management-feed/domain/signal-rules.ts`: 記録 → 通知の写像と送信後の状態遷移 (純関数)。
-- `src/cc-management-feed/domain/outcome-signals.ts`: 採否・ビルド・試遊結果・閉じた潮流の通知の生成 (C-19〜C-21、C-26)。
-- `src/cc-management-feed/application/signal-use-cases.ts`: 積む / 送る use case。
-- `src/cc-management-feed/application/signal-delivery-loop.ts`: 送信間隔と停止。
-- `src/adapters/cc/cc-management-events-gateway.ts`: Cc HTTP。
-- `src/adapters/http/api/feedback-api.ts`: 保存成功後に積む。
-- `src/adoption-decisions/application/decision-use-cases.ts` と `src/playable-results/application/` の
+- `src/cc-management-feed/domain/signal-rules.{hpp,cpp}`: 記録 → 通知の写像と送信後の状態遷移 (純関数)。
+- `src/cc-management-feed/domain/outcome-signals.{hpp,cpp}`: 採否・ビルド・試遊結果・閉じた潮流の通知の生成 (C-19〜C-21、C-26)。
+- `src/cc-management-feed/application/signal-use-cases.{hpp,cpp}`: 積む / 送る use case。
+- `src/cc-management-feed/application/signal-delivery-loop.{hpp,cpp}`: 送信間隔と停止。
+- `src/adapters/cc/cc-management-events-gateway.{hpp,cpp}`: Cc HTTP。
+- `src/adapters/http/api/feedback-api.{hpp,cpp}`: 保存成功後に積む。
+- `src/adoption-decisions/application/decision-use-cases.{hpp,cpp}` と `src/playable-results/application/` の
   各保存ユースケースが採否・ビルド・試遊結果の通知を積む。
 
 ## 未対応

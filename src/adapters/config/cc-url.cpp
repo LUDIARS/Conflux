@@ -1,6 +1,7 @@
 #include "adapters/config/cc-url.hpp"
 
 #include "adapters/js-semantics.hpp"
+#include "shared/text.hpp"
 #include "augur/contract_runtime.hpp" /* augur-inject:import:6f9666a5 */
 #include "../../../contracts/resolve-cc-base-url.contract.hpp" /* augur-inject:contract-predicate:c7fd1384 */
 

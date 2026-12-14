@@ -1,4 +1,4 @@
-// Port of tide-api.test.ts. The Web UI assertions of two cases are not ported (cpp-conventions.md):
+// Port of the TS tide-api test. The Web UI assertions of two cases are not ported (cpp-conventions.md):
 // in "shows tide status in the tide list, overview and Web UI, treating legacy rows as open" the
 // `/projects/KD?variant=…&view=detail` page checks, and in "lists top-rated variants over HTTP and
 // on their own page" the `/projects/KD/top-rated` page checks. Their JSON API parts are kept.

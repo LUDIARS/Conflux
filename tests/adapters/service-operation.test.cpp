@@ -1,4 +1,4 @@
-// Port of service-operation.test.ts. The contract post-conditions (contracts/*.contract.ts) are
+// Port of the TS service-operation test. The contract post-conditions (contracts/*.contract.hpp) are
 // checked by local equivalents below. `node server admission` runs the same pipeline the socket
 // server runs (guard, then router) without a socket; the real-socket case belongs with the
 // Portus-based server.
@@ -26,7 +26,7 @@ Env with(Env env, std::initializer_list<std::pair<const std::string, std::string
   return env;
 }
 
-/** contracts/resolve-cc-base-url.contract.ts (C-16). */
+/** contracts/resolve-cc-base-url.contract.hpp (C-16). */
 std::string resolveCcBaseUrlPost(const std::string& url, const Env& env) {
   auto get = [&](const char* k) { auto it = env.find(k); return it == env.end() ? std::string() : it->second; };
   const std::string explicitUrl = get("CONFLUX_CC_URL");
@@ -38,7 +38,7 @@ std::string resolveCcBaseUrlPost(const std::string& url, const Env& env) {
   return "true";
 }
 
-/** contracts/admit-web-request.contract.ts (C-17). */
+/** contracts/admit-web-request.contract.hpp (C-17). */
 std::string admitWebRequestPost(const std::optional<HttpResponse>& refusal, const Headers& headers, const WebAccess& access) {
   const auto host = headers.find("host");
   const bool hostOk = matchesHost(host == headers.end() ? std::nullopt : std::optional<std::string>(host->second), access.hosts);
@@ -49,7 +49,7 @@ std::string admitWebRequestPost(const std::optional<HttpResponse>& refusal, cons
   return hostOk && originOk ? "refused a request with an allowed Host and Origin" : "true";
 }
 
-/** contracts/describe-health.contract.ts (C-18). */
+/** contracts/describe-health.contract.hpp (C-18). */
 std::string describeHealthPost(const HealthReport& report, const ConfluxConfig& config) {
   const Json j = report;
   if (j["status"] != "alive" || j["cc"]["reachability"] != "not_checked") return "health claims more than liveness";

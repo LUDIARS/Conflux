@@ -1,4 +1,4 @@
-// decision.test.ts as written in TS: the use cases (decideAdoption / recordIntegration) and the
+// The TS decision test as written: the use cases (decideAdoption / recordIntegration) and the
 // overview read model (loadProjectOverview) over a seeded store. decision.test.cpp keeps the
 // domain-level port of the same cases.
 #include <doctest/doctest.h>

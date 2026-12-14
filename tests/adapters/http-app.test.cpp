@@ -1,4 +1,4 @@
-// Port of http-app.test.ts. Not ported (Web UI, cpp-conventions.md): "renders the project graph
+// Port of the TS http-app test. Not ported (Web UI, cpp-conventions.md): "renders the project graph
 // page with the Cf Flow state as reported, not enabled" and "escapes user text in the page".
 #include <doctest/doctest.h>
 

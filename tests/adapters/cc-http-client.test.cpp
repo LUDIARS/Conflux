@@ -1,5 +1,5 @@
 // CcHttpClient + commandOutcome classification with a fake transport (the TS tests passed a
-// fake fetchImpl). Mirrors the transport-level expectations of cc-gateways.test.ts
+// fake fetchImpl). Mirrors the transport-level expectations of the TS cc-gateways test
 // (`404 and connection refusal are not_connected; 5xx is unknown; 4xx rejected`, and
 // `a spawn 2xx without session_id is unknown, not success`); the gateway cases themselves
 // are ported with the gateways.

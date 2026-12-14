@@ -1,5 +1,5 @@
 #pragma once
-/** Port of tests/support/fixtures.ts: deterministic runtime, programmable gateways, settings. */
+/** Port of the TS test fixtures: deterministic runtime, programmable gateways, settings. */
 #include <memory>
 #include <mutex>
 #include <optional>

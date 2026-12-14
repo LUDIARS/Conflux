@@ -5,13 +5,22 @@
  * The TypeScript implementation measured and compared strings as UTF-16 (`.length`, `.slice`,
  * `<`, `Array#sort`) and trimmed with the ECMAScript whitespace set (`.trim()`, `/\s/`). These
  * helpers reproduce that behaviour so limits, ordering and trimming stay byte-identical.
- * Invalid UTF-8 bytes are treated as one code unit each.
+ * Invalid UTF-8 bytes decode as U+FFFD, one code unit per byte (see nextCodePoint).
  */
 #include <cstddef>
 #include <string>
 #include <string_view>
 
 namespace conflux {
+
+/** Appends the UTF-8 encoding of a code point. */
+void appendUtf8(std::string& out, char32_t codePoint);
+
+/**
+ * Decodes one UTF-8 code point at `i` (advancing it). Invalid bytes (bad lead, truncated or
+ * bad continuation, overlong forms, surrogates, > U+10FFFF) yield U+FFFD and advance by one.
+ */
+char32_t nextCodePoint(std::string_view utf8, std::size_t& i);
 
 /** `s.length` in JS: number of UTF-16 code units. */
 std::size_t utf16Length(std::string_view utf8);
