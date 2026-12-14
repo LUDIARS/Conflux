@@ -27,10 +27,11 @@ void to_json(Json& j, const Build& v) {
   putOpt(j, "retryOf", v.retryOf);
   j["state"] = v.state;
   j["eventSeq"] = jsonNumber(v.eventSeq);
-  putOpt(j, "logUri", v.logUri);
-  putOpt(j, "failureSummary", v.failureSummary);
   j["requestedAt"] = v.requestedAt;
   j["updatedAt"] = v.updatedAt;
+  putOpt(j, "logUri", v.logUri);
+  putOpt(j, "failureSummary", v.failureSummary);
+  v.keyOrder.apply(j);
 }
 void from_json(const Json& j, Build& v) {
   getReq(j, "id", v.id);
@@ -47,6 +48,7 @@ void from_json(const Json& j, Build& v) {
   getOpt(j, "failureSummary", v.failureSummary);
   getReq(j, "requestedAt", v.requestedAt);
   getReq(j, "updatedAt", v.updatedAt);
+  v.keyOrder.capture(j);
 }
 
 void to_json(Json& j, const Artifact& v) {
@@ -90,9 +92,10 @@ void to_json(Json& j, const Deployment& v) {
   j["actorId"] = v.actorId;
   j["actorRoles"] = v.actorRoles;
   j["state"] = v.state;
-  putOpt(j, "detail", v.detail);
   j["requestedAt"] = v.requestedAt;
   j["updatedAt"] = v.updatedAt;
+  putOpt(j, "detail", v.detail);
+  v.keyOrder.apply(j);
 }
 void from_json(const Json& j, Deployment& v) {
   getReq(j, "id", v.id);
@@ -107,6 +110,7 @@ void from_json(const Json& j, Deployment& v) {
   getOpt(j, "detail", v.detail);
   getReq(j, "requestedAt", v.requestedAt);
   getReq(j, "updatedAt", v.updatedAt);
+  v.keyOrder.capture(j);
 }
 
 }  // namespace conflux::playable_results

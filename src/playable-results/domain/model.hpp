@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "project-workspaces/domain/model.hpp"
+#include "shared/js-key-order.hpp"
 #include "shared/json.hpp"
 
 namespace conflux::playable_results {
@@ -74,6 +75,8 @@ struct Build {
   std::optional<std::string> failureSummary;
   std::string requestedAt;
   std::string updatedAt;
+  /** Stored property order (bookkeeping for JSON output; see shared/js-key-order.hpp). */
+  JsKeyOrder keyOrder{};
   bool operator==(const Build&) const = default;
 };
 
@@ -109,6 +112,8 @@ struct Deployment {
   std::optional<std::string> detail;
   std::string requestedAt;
   std::string updatedAt;
+  /** Stored property order (bookkeeping for JSON output; see shared/js-key-order.hpp). */
+  JsKeyOrder keyOrder{};
   bool operator==(const Deployment&) const = default;
 };
 

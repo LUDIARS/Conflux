@@ -71,6 +71,9 @@ Conflux は TypeScript から C++20 へ移植した。層構成・ドメイン�
   必須キーは `getReq` (欠落は例外)。
 - 小数になりうる数値は `jsonNumber()` で書き、`4` が `4.0` にならないようにする。
 - API 応答の JSON も同じ `to_json` を使う (TS の `JSON.stringify(record)` と同じ形)。
+- `to_json` のキー順は TS の生成リテラルの順。TS が保存済みレコードをスプレッドで更新する型
+  (`{ ...build, failureSummary }` で後から付くキーは末尾に来る) は `JsKeyOrder keyOrder{}`
+  (shared/js-key-order.hpp) を持ち、`from_json` で保存時の順を覚えて `to_json` で「覚えた順 → 新しいキー」に並べ直す。
 
 ## テスト
 

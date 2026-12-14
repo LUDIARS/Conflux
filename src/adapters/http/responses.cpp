@@ -3,9 +3,11 @@
 #include <array>
 #include <string_view>
 
+#include "shared/js-json.hpp"
+
 namespace conflux::adapters::http {
 
-std::string stringifyJson(const Json& data) { return data.dump(-1, ' ', false, Json::error_handler_t::replace); }
+std::string stringifyJson(const Json& data) { return jsJsonStringify(data); }
 
 HttpResponse jsonResponse(int status, const Json& data) {
   return HttpResponse{status, {{"content-type", "application/json; charset=utf-8"}}, stringifyJson(data)};

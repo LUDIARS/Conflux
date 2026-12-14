@@ -6,6 +6,7 @@
 
 #include "evolution-streams/domain/branch-naming.hpp"
 #include "project-workspaces/domain/autonomous-adoption-policy.hpp"
+#include "shared/js-key-order.hpp"
 #include "shared/js-record.hpp"
 #include "shared/json.hpp"
 
@@ -126,6 +127,8 @@ struct ProjectWorkspace {
   FlowObservation flowObservation = FlowUnknown{std::nullopt, "Cc 未照会"};
   std::string createdAt;
   std::string updatedAt;
+  /** Stored property order (bookkeeping for JSON output; see shared/js-key-order.hpp). */
+  JsKeyOrder keyOrder{};
   bool operator==(const ProjectWorkspace&) const = default;
 };
 

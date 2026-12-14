@@ -86,12 +86,13 @@ void to_json(Json& j, const AdoptionDecision& v) {
   j["target"] = v.target;
   j["reason"] = v.reason;
   j["decidedBy"] = v.decidedBy;
-  putOpt(j, "origin", v.origin);
-  putOpt(j, "automation", v.automation);
   j["relatedCommentIds"] = v.relatedCommentIds;
   putOpt(j, "ratingDigest", v.ratingDigest);
   j["integration"] = v.integration;
   j["decidedAt"] = v.decidedAt;
+  putOpt(j, "origin", v.origin);
+  putOpt(j, "automation", v.automation);
+  v.keyOrder.apply(j);
 }
 void from_json(const Json& j, AdoptionDecision& v) {
   getReq(j, "id", v.id);
@@ -108,6 +109,7 @@ void from_json(const Json& j, AdoptionDecision& v) {
   getOpt(j, "ratingDigest", v.ratingDigest);
   getReq(j, "integration", v.integration);
   getReq(j, "decidedAt", v.decidedAt);
+  v.keyOrder.capture(j);
 }
 
 }  // namespace conflux::adoption_decisions

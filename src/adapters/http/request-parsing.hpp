@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "adapters/http/http-types.hpp"
+#include "shared/js-record.hpp"
 #include "shared/json.hpp"
 
 namespace conflux::adapters::http {
@@ -31,8 +32,8 @@ std::optional<std::string> optStr(const Json& source, const std::string& key);
 /** undefined → []; otherwise must be an array of strings. */
 std::vector<std::string> strList(const Json& source, const std::string& key);
 
-/** undefined → nullopt; otherwise an object whose values are all numbers. */
-std::optional<std::map<std::string, double>> numberRecord(const Json& source, const std::string& key);
+/** undefined → nullopt; otherwise an object whose values are all numbers (JS property order). */
+std::optional<JsRecord<double>> numberRecord(const Json& source, const std::string& key);
 
 /** form.get(key) ?? ''. */
 std::string formValue(const UrlSearchParams& form, const std::string& key);

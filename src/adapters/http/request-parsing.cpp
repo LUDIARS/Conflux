@@ -57,14 +57,17 @@ std::vector<std::string> strList(const Json& source, const std::string& key) {
   return out;
 }
 
-std::optional<std::map<std::string, double>> numberRecord(const Json& source, const std::string& key) {
+std::optional<JsRecord<double>> numberRecord(const Json& source, const std::string& key) {
   const Json* v = member(source, key);
   if (!v) return std::nullopt;
   if (!v->is_object()) throw BadRequestError(key + " must be an object");
-  std::map<std::string, double> out;
-  for (const auto& [k, n] : v->items()) {
+  // Object.entries order: array-index keys ascending first, then insertion order.
+  JsRecord<Json> entries;
+  for (const auto& [k, n] : v->items()) entries.set(k, n);
+  JsRecord<double> out;
+  for (const auto& [k, n] : entries) {
     if (!n.is_number()) throw BadRequestError(key + "." + k + " must be a number");
-    out[k] = n.get<double>();
+    out.set(k, n.get<double>());
   }
   return out;
 }

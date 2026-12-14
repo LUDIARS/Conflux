@@ -130,7 +130,7 @@ TEST_SUITE("request parsing") {
     CHECK(strList(b, "list") == std::vector<std::string>{"a", "b"});
     CHECK(strList(b, "missing").empty());
     CHECK_THROWS_WITH(strList(b, "badList"), "badList must be a string array");
-    CHECK(numberRecord(b, "scores") == std::map<std::string, double>{{"fun", 4}, {"pace", 2.5}});
+    CHECK((numberRecord(b, "scores") == JsRecord<double>{{"fun", 4}, {"pace", 2.5}}));
     CHECK_FALSE(numberRecord(b, "missing").has_value());
     CHECK_THROWS_WITH(numberRecord(b, "badScores"), "badScores.fun must be a number");
     CHECK_THROWS_WITH(numberRecord(b, "list"), "list must be an object");

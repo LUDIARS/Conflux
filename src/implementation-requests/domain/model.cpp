@@ -29,12 +29,13 @@ void to_json(Json& j, const ImplementationRequest& v) {
   j["idempotencyKey"] = v.idempotencyKey;
   j["requestedBy"] = v.requestedBy;
   j["state"] = v.state;
-  putOpt(j, "ccSessionId", v.ccSessionId);
-  putOpt(j, "ccRunId", v.ccRunId);
-  putOpt(j, "harnessSelection", v.harnessSelection);
   j["attempts"] = v.attempts;
   j["createdAt"] = v.createdAt;
   j["updatedAt"] = v.updatedAt;
+  putOpt(j, "ccSessionId", v.ccSessionId);
+  putOpt(j, "ccRunId", v.ccRunId);
+  putOpt(j, "harnessSelection", v.harnessSelection);
+  v.keyOrder.apply(j);
 }
 void from_json(const Json& j, ImplementationRequest& v) {
   getReq(j, "id", v.id);
@@ -56,6 +57,7 @@ void from_json(const Json& j, ImplementationRequest& v) {
   getReq(j, "attempts", v.attempts);
   getReq(j, "createdAt", v.createdAt);
   getReq(j, "updatedAt", v.updatedAt);
+  v.keyOrder.capture(j);
 }
 
 }  // namespace conflux::implementation_requests

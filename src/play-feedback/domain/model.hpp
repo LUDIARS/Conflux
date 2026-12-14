@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "project-workspaces/domain/model.hpp"
+#include "shared/js-key-order.hpp"
 #include "shared/js-record.hpp"
 #include "shared/json.hpp"
 
@@ -73,6 +74,8 @@ struct Rating {
   /** Exclude<CommentSource, 'ai'>. */
   CommentSource source = CommentSource::CfUi;
   std::string createdAt;
+  /** Stored property order (bookkeeping for JSON output; see shared/js-key-order.hpp). */
+  JsKeyOrder keyOrder{};
   bool operator==(const Rating&) const = default;
 };
 

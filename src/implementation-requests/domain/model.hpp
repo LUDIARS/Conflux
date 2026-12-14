@@ -6,6 +6,7 @@
 
 #include "flow-isolation/domain/selection-record.hpp"
 #include "flow-isolation/domain/selection.hpp"
+#include "shared/js-key-order.hpp"
 #include "shared/json.hpp"
 
 namespace conflux::implementation_requests {
@@ -70,6 +71,8 @@ struct ImplementationRequest {
   std::vector<RequestAttempt> attempts;
   std::string createdAt;
   std::string updatedAt;
+  /** Stored property order (bookkeeping for JSON output; see shared/js-key-order.hpp). */
+  JsKeyOrder keyOrder{};
   bool operator==(const ImplementationRequest&) const = default;
 };
 

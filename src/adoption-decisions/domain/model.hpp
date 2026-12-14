@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "evolution-streams/domain/model.hpp"
+#include "shared/js-key-order.hpp"
 #include "shared/json.hpp"
 
 namespace conflux::adoption_decisions {
@@ -94,6 +95,8 @@ struct AdoptionDecision {
   std::optional<std::string> ratingDigest;
   IntegrationStatus integration;
   std::string decidedAt;
+  /** Stored property order (bookkeeping for JSON output; see shared/js-key-order.hpp). */
+  JsKeyOrder keyOrder{};
   bool operator==(const AdoptionDecision&) const = default;
 };
 

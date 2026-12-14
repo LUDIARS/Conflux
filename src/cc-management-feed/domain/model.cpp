@@ -30,9 +30,10 @@ void to_json(Json& j, const OutboxEntry& v) {
   j["status"] = v.status;
   j["attempts"] = v.attempts;
   j["nextAttemptAt"] = v.nextAttemptAt;
-  putOpt(j, "lastResult", v.lastResult);
   j["createdAt"] = v.createdAt;
   j["updatedAt"] = v.updatedAt;
+  putOpt(j, "lastResult", v.lastResult);
+  v.keyOrder.apply(j);
 }
 void from_json(const Json& j, OutboxEntry& v) {
   getReq(j, "id", v.id);
@@ -44,6 +45,7 @@ void from_json(const Json& j, OutboxEntry& v) {
   getOpt(j, "lastResult", v.lastResult);
   getReq(j, "createdAt", v.createdAt);
   getReq(j, "updatedAt", v.updatedAt);
+  v.keyOrder.capture(j);
 }
 
 }  // namespace conflux::cc_management_feed

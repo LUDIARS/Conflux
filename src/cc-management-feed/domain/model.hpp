@@ -4,6 +4,7 @@
 #include <string>
 
 #include "evolution-streams/domain/model.hpp"
+#include "shared/js-key-order.hpp"
 #include "shared/json.hpp"
 
 namespace conflux::cc_management_feed {
@@ -60,6 +61,8 @@ struct OutboxEntry {
   std::optional<std::string> lastResult;
   std::string createdAt;
   std::string updatedAt;
+  /** Stored property order (bookkeeping for JSON output; see shared/js-key-order.hpp). */
+  JsKeyOrder keyOrder{};
   bool operator==(const OutboxEntry&) const = default;
 };
 

@@ -121,6 +121,7 @@ void to_json(Json& j, const ProjectWorkspace& v) {
   j["flowObservation"] = v.flowObservation;
   j["createdAt"] = v.createdAt;
   j["updatedAt"] = v.updatedAt;
+  v.keyOrder.apply(j);
 }
 void from_json(const Json& j, ProjectWorkspace& v) {
   getReq(j, "id", v.id);
@@ -137,6 +138,7 @@ void from_json(const Json& j, ProjectWorkspace& v) {
   getReq(j, "flowObservation", v.flowObservation);
   getReq(j, "createdAt", v.createdAt);
   getReq(j, "updatedAt", v.updatedAt);
+  v.keyOrder.capture(j);
 }
 
 }  // namespace conflux::project_workspaces

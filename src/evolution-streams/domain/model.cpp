@@ -34,8 +34,9 @@ void to_json(Json& j, const Tide& v) {
   j["title"] = v.title;
   j["concept"] = v.concept_;
   putOpt(j, "status", v.status);
-  putOpt(j, "closure", v.closure);
   j["createdAt"] = v.createdAt;
+  putOpt(j, "closure", v.closure);
+  v.keyOrder.apply(j);
 }
 void from_json(const Json& j, Tide& v) {
   getReq(j, "id", v.id);
@@ -46,6 +47,7 @@ void from_json(const Json& j, Tide& v) {
   getOpt(j, "status", v.status);
   getOpt(j, "closure", v.closure);
   getReq(j, "createdAt", v.createdAt);
+  v.keyOrder.capture(j);
 }
 
 void to_json(Json& j, const RuleEntry& v) {
@@ -90,8 +92,9 @@ void to_json(Json& j, const Variant& v) {
   j["concept"] = v.concept_;
   j["rules"] = v.rules;
   putOpt(j, "branchedFrom", v.branchedFrom);
-  putOpt(j, "proposal", v.proposal);
   j["createdAt"] = v.createdAt;
+  putOpt(j, "proposal", v.proposal);
+  v.keyOrder.apply(j);
 }
 void from_json(const Json& j, Variant& v) {
   getReq(j, "id", v.id);
@@ -104,6 +107,7 @@ void from_json(const Json& j, Variant& v) {
   getOpt(j, "branchedFrom", v.branchedFrom);
   getOpt(j, "proposal", v.proposal);
   getReq(j, "createdAt", v.createdAt);
+  v.keyOrder.capture(j);
 }
 
 void to_json(Json& j, const RuleChange& v) {

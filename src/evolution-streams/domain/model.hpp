@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 
+#include "shared/js-key-order.hpp"
 #include "shared/json.hpp"
 
 namespace conflux::evolution_streams {
@@ -51,6 +52,8 @@ struct Tide {
   /** Present exactly when status is closed. */
   std::optional<TideClosure> closure;
   std::string createdAt;
+  /** Stored property order (bookkeeping for JSON output; see shared/js-key-order.hpp). */
+  JsKeyOrder keyOrder{};
   bool operator==(const Tide&) const = default;
 };
 
@@ -91,6 +94,8 @@ struct Variant {
   std::optional<BranchPoint> branchedFrom;
   std::optional<VariantProposal> proposal;
   std::string createdAt;
+  /** Stored property order (bookkeeping for JSON output; see shared/js-key-order.hpp). */
+  JsKeyOrder keyOrder{};
   bool operator==(const Variant&) const = default;
 };
 

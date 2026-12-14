@@ -80,9 +80,10 @@ void to_json(Json& j, const Rating& v) {
   j["playedBuild"] = v.playedBuild;
   j["rater"] = v.rater;
   j["scores"] = v.scores;
-  j["scale"] = v.scale;
   j["source"] = v.source;
+  j["scale"] = v.scale;
   j["createdAt"] = v.createdAt;
+  v.keyOrder.apply(j);
 }
 void from_json(const Json& j, Rating& v) {
   getReq(j, "id", v.id);
@@ -95,6 +96,7 @@ void from_json(const Json& j, Rating& v) {
   getReq(j, "scale", v.scale);
   getReq(j, "source", v.source);
   getReq(j, "createdAt", v.createdAt);
+  v.keyOrder.capture(j);
 }
 
 }  // namespace conflux::play_feedback

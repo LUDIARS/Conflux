@@ -65,8 +65,8 @@ void to_json(Json& j, const CreatedProposal& v) {
   j = Json::object();
   j["kind"] = "created";
   j["tide"] = v.tide;
-  j["variant"] = v.variant;
   j["createTide"] = v.createTide;
+  j["variant"] = v.variant;
 }
 void to_json(Json& j, const ProposalPlan& v) {
   std::visit([&](const auto& alt) { to_json(j, alt); }, v);
