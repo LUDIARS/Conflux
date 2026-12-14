@@ -146,7 +146,9 @@ TEST_SUITE("portus cc transport") {
       CHECK_FALSE(e.timedOut);
       CHECK(e.code == std::optional<std::string>("ECONNREFUSED"));
     }
-    CcHttpClient client("http://127.0.0.1:" + std::to_string(port), std::make_shared<PortusCcTransport>(), 2000);
+    // Windows retries the SYN before reporting a refusal (~2 s), so the budget must clear that,
+    // otherwise the deadline passes first and the failure is (correctly) classified as a timeout.
+    CcHttpClient client("http://127.0.0.1:" + std::to_string(port), std::make_shared<PortusCcTransport>(), 10000);
     const auto outcome = client.request("GET", "/v1/project-codes");
     REQUIRE(std::holds_alternative<NotConnected>(outcome));
     CHECK(std::get<NotConnected>(outcome).reason == "Cc に接続できません (ECONNREFUSED)");
