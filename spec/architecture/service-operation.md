@@ -7,16 +7,27 @@ Ex HTTP control を使って、別途許可を得たうえで行う。
 ## 起動定義
 
 - 正本はサービス所有の `excubitor.catalog.yaml` (code `conflux`、project_code `Cf`)。
-- `cwd: ${ARS_ROOT}/Conflux` (本体 checkout)、`command: node src/main.ts` (Node 24 の型除去で TS を直接実行)。
+- `cwd: ${ARS_ROOT}/Conflux` (本体 checkout)、`command: bin/conflux` (C++ 版のネイティブ実行ファイル。
+  Windows では Ex が PATHEXT で `bin/conflux.exe` に解決し、cmd.exe を挟まず直接起動する)。
+- `runtime: node` は「Node で動かす」意味ではない。Ex にネイティブ常駐サービス用の runtime が無いため、
+  `command` の先頭語を cwd → PATH の順で実行ファイルへ解決してそのまま spawn する「コマンド起動 runtime」
+  (node / python) を借りている。ネイティブ用の runtime が Ex に入ったらそちらへ移す。`NODE_ENV` は設定しない。
+- ビルド: `build_command` に `cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release -DCONFLUX_BUILD_TESTS=OFF
+  && cmake --build build-release --config Release --parallel 4` を置く。Ex は手動 start / restart・自動再起動の前と
+  update 適用 (git ff の後) にこれを shell 経由で実行し、失敗したら起動しない。開発用の `build/` (Debug + テスト)
+  とは別のディレクトリを使う。ビルドの前提 (CMake 3.24+、C++20 コンパイラ、OpenSSL 3 の開発ファイル) は
+  [README](../../README.md#ビルドとテスト)。
+- submodule (`lib/Portus`, `lib/Lorica`): checkout 直後は `git submodule update --init --recursive` が要る。
+  Ex の update 適用は ff の後に `git submodule sync --recursive` → `git submodule update --init --recursive`
+  を実行するが、start / restart 前のビルドは submodule を揃えない。手で pull した場合は submodule を更新してから起動する。
 - `autostart: false`、`restart_policy: "no"`。起動は人が Ex から明示的に行う。
 - ポート `4350`。2026-09-18 に `GET /api/v1/services` で既存サービスの port・health URL に
   4350 が無いことを確認して選んだ (4340 は既存サービスが使用中)。ポート番号は catalog にだけ書き、
   コードや README には固定値を持たない (port-source-rule)。
 - 永続データは `CONFLUX_DATA_DIR=${ARS_ROOT}/Conflux/data`。`data/` は `.gitignore` 済み。
 - ログは `${ARS_ROOT}/logs/conflux`。
-- Web 入口は `frontend_url: http://127.0.0.1:4350/` (loopback)。Ex の一覧から開ける。
-- `repo` は記載しない。origin 未設定で、GitHub 上のリポジトリ実在も未確認 (未登録)。
-  Ex が所有 catalog を読むには LUDIARS origin か `EXCUBITOR_TRUSTED_FRAGMENT_REPOS` への登録が要り、現状は未登録。
+- `frontend_url` は持たない。C++ 版は Web UI を提供しない (JSON API・フック・`/health` だけ。CF-WEB-001 は廃止)。
+- `repo: LUDIARS/Conflux`。Ex が所有 catalog を読むには LUDIARS origin か `EXCUBITOR_TRUSTED_FRAGMENT_REPOS` への登録が要る。
 - worktree・複製フォルダからは起動しない。
 
 ## Concordia への接続
@@ -41,7 +52,7 @@ Ex HTTP control を使って、別途許可を得たうえで行う。
 - Origin: 送られてきた場合は完全一致の集合に含まれる必要がある。集合は自身の loopback origin と
   `CONFLUX_VIEWER_ORIGINS` (完全一致の http(s) origin) だけ。Host のドメイン許可を Origin 許可へ広げない。
   Origin の無い要求 (Ex health、Cc フック等のサーバ間呼び出し) は Host 検査だけを受ける。
-- 検査は `createNodeServer` で本文の読み込みとルーティングの前に行い、拒否は 403
+- 検査は Portus の待受 (`src/adapters/http/http-server.{hpp,cpp}`) で本文の読み込みとルーティングの前に行い、拒否は 403
   (`host_not_allowed` / `origin_not_allowed`)。
 
 ## health
@@ -58,7 +69,8 @@ Ex HTTP control を使って、別途許可を得たうえで行う。
 - C-17 admitWebRequest(headers, access): 許可外の Host、または完全一致集合に無い Origin の要求を 403 で拒否し、許可された要求は拒否しない
 - C-18 describeHealth(config, startedAt): health は生存だけを示し、Cc 到達性を未確認とし、未設定の Cc 経路・デプロイを未接続として返す
 
-テストは `tests/adapters/service-operation.test.ts`。
+述語は `contracts/{resolve-cc-base-url,admit-web-request,describe-health}.contract.hpp`。テストは
+`tests/adapters/service-operation.test.cpp` (実ソケットでの検査は `tests/adapters/http-server.test.cpp`)。
 
 ## 未確認
 
@@ -66,5 +78,4 @@ Ex HTTP control を使って、別途許可を得たうえで行う。
   (本体 checkout への反映と起動許可が前提)。
 - Ex Viewer から開く場合は、Viewer の Origin を `CONFLUX_VIEWER_ORIGINS` に、Viewer の Host を
   `LUDIARS_ALLOWED_HOSTS` に入れる必要がある。今回は Viewer を有効にしていない。
-- Web UI のリンクとフォームはルート相対 (`/projects/...`) で、絶対 URL は持たない。path prefix を付ける
-  Viewer 経由で配信する場合は prefix の反映が別途必要になる。スマホ対応 (CF-WEB-001) の表示部分はこの変更で触っていない。
+- C++ 版 (`bin/conflux`) の Ex 経由の実起動 (`build_command` の実行、Windows での `bin/conflux.exe` 解決を含む) は未確認。

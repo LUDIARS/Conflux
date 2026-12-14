@@ -3,3 +3,7 @@ data/
 *.tmp
 .anatomia/
 /logs/
+/build/
+/build-*/
+/bin/
+tools/parity/out/

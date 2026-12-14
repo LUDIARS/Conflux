@@ -10,11 +10,15 @@ CDGD (チャット・ドリブン・ゲーム・デベロップメント) のた
 
 ## 実行 (Excubitor 管理)
 
-Node 24 以上。実行時依存なし。サービスコード `conflux` として Excubitor が本体 checkout
-(`${ARS_ROOT}/Conflux`) から `node src/main.ts` で起動する。定義の正本は
-[excubitor.catalog.yaml](excubitor.catalog.yaml) (ポート・データ保存先・health URL)。
-worktree や `npm start` の直接起動はしない。運用の詳細は
+C++20 のネイティブサービス (実行ファイル `bin/conflux`、Windows は `bin/conflux.exe`)。
+サービスコード `conflux` として Excubitor が本体 checkout (`${ARS_ROOT}/Conflux`) で
+`build_command` (Release・テスト無しの構成とビルド) を実行してから `bin/conflux` を起動する。
+定義の正本は [excubitor.catalog.yaml](excubitor.catalog.yaml) (ポート・データ保存先・health URL・ビルド)。
+worktree や手元からの直接起動はしない。運用の詳細は
 [spec/architecture/service-operation.md](spec/architecture/service-operation.md) (CF-OPS-001)。
+
+HTTP は JSON API (`/api/**`)・Cc フック (`/api/hooks/**`)・`/health` だけを提供する。
+Web UI (HTML ページ) は C++ 版には無い (2026-12-13 方針。[spec/feature/web-ui.md](spec/feature/web-ui.md))。
 
 | 環境変数 | 必須 | 意味 |
 |---|---|---|
@@ -30,7 +34,41 @@ worktree や `npm start` の直接起動はしない。運用の詳細は
 | `LUDIARS_ALLOWED_HOSTS` | | Excubitor 共通の追加許可 Host (先頭ドットで親ドメインとサブドメイン) |
 | `CONFLUX_VIEWER_ORIGINS` | | 追加で許可する Origin の完全一致リスト (既定は空) |
 
+## ビルドとテスト
+
+前提:
+
+- CMake 3.24 以上
+- C++20 コンパイラ (g++ 13 / clang / MSVC 2022)
+- OpenSSL 3 の開発ファイル (Portus の HTTPS クライアントが使う。Debian/Ubuntu は `libssl-dev`)
+- git submodule (`lib/Portus`: HTTP サーバ / クライアント、`lib/Lorica`: ビルドの堅牢化)。
+  checkout 直後と submodule の版が変わった pull の後に `git submodule update --init --recursive`
+- 初回の構成でヘッダのみの依存 (nlohmann/json、doctest) を sha256 固定で取得する。
+  オフラインでは `-DCONFLUX_THIRDPARTY_DIR=<dir>` に同じヘッダを置く ([cmake/deps.cmake](cmake/deps.cmake))
+
 ```sh
-npm run typecheck   # tsc --noEmit
-npm test            # node --test (実行は別途許可のうえで)
+git submodule update --init --recursive
+cmake -S . -B build                      # Debug + テスト (CONFLUX_BUILD_TESTS=ON が既定)
+cmake --build build --parallel 4         # bin/conflux と build/conflux_tests
+ctest --test-dir build                   # doctest の全テスト (./build/conflux_tests を直接実行してもよい)
+
+# Excubitor の build_command と同じ Release ビルド (テスト無し)
+cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release -DCONFLUX_BUILD_TESTS=OFF
+cmake --build build-release --config Release --parallel 4
+```
+
+警告を失敗にするときは `-DCONFLUX_WERROR=ON`。書き方の約束は
+[spec/architecture/cpp-conventions.md](spec/architecture/cpp-conventions.md)。
+
+## TS 版との parity 確認
+
+C++ 版は TypeScript 版 (`33434b2` まで同梱、以降は削除) から移植した。HTTP の振る舞いが TS 版と
+同じことは [tools/parity](tools/parity/README.md) で確かめる (Node 22 以上。TS 版は git worktree に
+取り出して動かす)。
+
+```sh
+git worktree add ../conflux-ts 33434b2
+node tools/parity/run.mjs ts  -- node ../conflux-ts/src/main.ts
+node tools/parity/run.mjs cpp -- ./bin/conflux
+node tools/parity/diff.mjs ts cpp        # 差分があれば exit 1
 ```

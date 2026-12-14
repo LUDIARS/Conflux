@@ -20,10 +20,10 @@
 
 ## 実装
 
-`src/play-feedback/domain/{model,comment-rules,rating-rules,debug-intake,trace}.ts`、
-`src/play-feedback/application/feedback-use-cases.ts`。
+`src/play-feedback/domain/{model,comment-rules,rating-rules,debug-intake,trace}.{hpp,cpp}`、
+`src/play-feedback/application/feedback-use-cases.{hpp,cpp}`。
 API: `POST /api/projects/:code/variants/:id/comments|ratings`、デバッグ画面 `POST /api/debug/feedback`。
-テスト: `tests/play-feedback/*.test.ts`。
+テスト: `tests/play-feedback/*.test.cpp`。
 
 ## 未決・仮定
 

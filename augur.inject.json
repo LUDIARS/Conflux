@@ -1,5 +1,6 @@
 {
   "service": "conflux",
+  "include": ["src/**/*.cpp", "src/**/*.hpp"],
   "runtime": { "autoImport": false },
   "rules": {
     "entry-runtime": false,

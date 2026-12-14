@@ -13,8 +13,8 @@ Cf Flow の起点は明示された例外として選択した亜流の本流を
 
 | 用途 | Cc API | Cf adapter |
 |---|---|---|
-| Cf Flow 有効/無効 | `GET /v1/project-codes` の各要素 `conflux_flow: boolean` | `src/adapters/cc/cc-project-registry.ts` |
-| 作業ブランチ選択 | `POST /v1/harness/conflux/select` `{session_id, selection:{projectCode, tide, variant, baseBranch, workBranch}}` | `src/adapters/cc/cc-harness-gateway.ts` |
+| Cf Flow 有効/無効 | `GET /v1/project-codes` の各要素 `conflux_flow: boolean` | `src/adapters/cc/cc-project-registry.cpp` |
+| 作業ブランチ選択 | `POST /v1/harness/conflux/select` `{session_id, selection:{projectCode, tide, variant, baseBranch, workBranch}}` | `src/adapters/cc/cc-harness-gateway.cpp` |
 
 - `baseBranch` は `evolution/<潮流>/<亜流>` または末尾 `/main` をプロジェクト設定 `branchNaming.mainline` で明示する。
 - `workBranch` は `feature/<潮流>/<亜流>/<task>`。
@@ -26,7 +26,7 @@ Cf Flow の起点は明示された例外として選択した亜流の本流を
 
 | 用途 | Cc API | Cf adapter |
 |---|---|---|
-| 意見・評価・採否・ビルド結果・試遊結果・閉じた潮流 (`kind=tide-closed`) の通知 | `POST /v1/management/events` `{event_key, source:"cf", kind, project_code, target_key, origin, summary, observed_at}` | `src/adapters/cc/cc-management-events-gateway.ts` |
+| 意見・評価・採否・ビルド結果・試遊結果・閉じた潮流 (`kind=tide-closed`) の通知 | `POST /v1/management/events` `{event_key, source:"cf", kind, project_code, target_key, origin, summary, observed_at}` | `src/adapters/cc/cc-management-events-gateway.cpp` |
 
 - event_key で冪等。outbox から同じキーで再送する。詳細は [cc-management-feed](../feature/cc-management-feed.md)。
 - AI 要約は `origin=ai`。Cc は AI 由来だけを根拠にした依頼を拒否する。
@@ -61,7 +61,7 @@ Cf はこれらの経路を port として定義し、HTTP adapter は Cc 側の
 | 統合完了通知 | Rv/GitHub のマージ事実を Cc が Cf `POST /api/hooks/integration` へ通知 | `CONFLUX_HOOK_TOKEN` |
 
 デプロイ先 (環境) とデプロイ実行手段は未確定のため、デプロイ gateway は常に `not_connected` を返す
-実装だけを持つ (`src/adapters/deploy/unconfigured-deploy-gateway.ts`)。権限判定と履歴は実装済み。
+実装だけを持つ (`src/adapters/deploy/unconfigured-deploy-gateway.cpp`)。権限判定と履歴は実装済み。
 
 ## 認証
 
@@ -79,4 +79,4 @@ Cf はこれらの経路を port として定義し、HTTP adapter は Cc 側の
   - ソロモード (`solo`、個人プロダクト。トークン無しでこの PC の中だけで動かす) で未設定: 接続元が loopback
     (`127.0.0.1` / `::1` / `::ffff:127.0.0.1`) で `Authorization` ヘッダを持たない要求だけを受ける。
     loopback から `Authorization` を付けた要求は照合先が無いので 401、loopback 以外 (接続元不明を含む) は 503 `hook_intake_not_configured`。
-  - 接続元は transport 中立の `HttpRequest.remoteAddress` で渡す (node adapter が socket の remoteAddress を載せる)。
+  - 接続元は transport 中立の `HttpRequest.remoteAddress` で渡す (Portus の待受 `http-server.cpp` が接続元アドレスを載せる)。

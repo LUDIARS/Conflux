@@ -37,22 +37,22 @@ Git ブランチの物理操作と PR 審査は所有しない。グラフは状
 - 保存後に Cc マネジメント変更列へ `kind=tide-closed` を積む ([cc-management-feed](cc-management-feed.md))。
 - 読み取り: `GET /api/projects/:code/tides` は `{tides: Tide[]}` を返し、各潮流に `status` と (閉じていれば) `closure` を付ける。
   `GET /api/projects/:code/overview` の `tides` と `graph` (潮流ノードの `closed: true`) も同じ状態を出す。
-  Web UI は流れの一覧・グラフ・詳細で閉じた潮流を「閉じた潮流」と表示し、理由を添える。
+  (TS 版の Web UI は閉じた潮流を「閉じた潮流」と理由付きで表示していた。C++ 版は Web UI を持たない。)
 
 ## 実装
 
 | 役割 | ファイル |
 |---|---|
-| 型 | `src/evolution-streams/domain/model.ts` |
-| 識別名・ブランチ命名 | `domain/slug.ts`, `domain/branch-naming.ts` |
-| 作成・改修規則 | `domain/flow-rules.ts` |
-| 比較 | `domain/variant-comparison.ts` |
-| グラフ投影と配置 | `domain/flow-graph.ts`, `domain/graph-layout.ts` |
-| 潮流を閉じる | `domain/tide-closure.ts` (C-25), `application/tide-closure.ts`, `src/adapters/http/api/tide-api.ts` |
-| use case | `application/flow-use-cases.ts`, `application/project-overview.ts` (画面の読み取りモデル) |
-| 描画 | `src/adapters/http/html/graph-svg.ts` (亜流ノード → `?variant=<id>`、詳細も同じ id から引く) |
+| 型 | `src/evolution-streams/domain/model.{hpp,cpp}` |
+| 識別名・ブランチ命名 | `domain/slug.{hpp,cpp}`, `domain/branch-naming.{hpp,cpp}` |
+| 作成・改修規則 | `domain/flow-rules.{hpp,cpp}` |
+| 比較 | `domain/variant-comparison.{hpp,cpp}` |
+| グラフ投影と配置 | `domain/flow-graph.{hpp,cpp}`, `domain/graph-layout.{hpp,cpp}` |
+| 潮流を閉じる | `domain/tide-closure.{hpp,cpp}` (C-25), `application/tide-closure.{hpp,cpp}`, `src/adapters/http/api/tide-api.{hpp,cpp}` |
+| use case | `application/flow-use-cases.{hpp,cpp}`, `application/project-overview.{hpp,cpp}` (画面の読み取りモデル) |
+| 描画 | なし (C++ 版は Web UI を持たない。グラフは `GET /api/projects/:code/overview` の読み取りモデルとして返す。旧 Web UI は亜流ノード → `?variant=<id>` で詳細も同じ id から引いていた) |
 
-テスト: `tests/evolution-streams/*.test.ts`。
+テスト: `tests/evolution-streams/*.test.cpp`。
 
 ## 受け入れ契約
 

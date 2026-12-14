@@ -9,6 +9,25 @@
 # (CONFLUX_CC_URL を明示した場合だけそちらを優先する)。
 #
 # 公開トンネル / Viewer / *_PUBLIC_URL は設定しない。待受は loopback のみ。
+#
+# C++ 版 (2026-12-13〜): ネイティブ実行ファイル bin/conflux (Windows は bin/conflux.exe) を起動する。
+# - runtime: node は「Node で動かす」という意味ではない。Excubitor にはネイティブ常駐サービス用の
+#   runtime が無く、node / python は `command` の先頭語を cwd → PATH の順 (Windows は PATHEXT 付き)
+#   で実行ファイルへ解決してそのまま spawn するだけの「コマンド起動 runtime」なので、それを借りている
+#   (excubitor src/catalog/runtime-kind.ts の COMMAND_RUNTIMES、src/process/executable-resolver.ts)。
+#   `bin/conflux` は区切り文字を含むので cwd 起点で解決され、Windows では PATHEXT の .exe が補われて
+#   bin/conflux.exe を直接起動する (cmd.exe を挟まない)。POSIX では cwd を起点にそのまま exec される。
+#   ネイティブ常駐サービス用の runtime が Excubitor に入ったらそちらへ移すのが筋。
+# - build_command は Excubitor が手動 start / restart・自動再起動の前と update 適用 (git ff 後) で
+#   shell 経由 (sh -c / cmd.exe /c) で実行する。Release・テスト無しで build-release/ に構成し直して
+#   bin/conflux を作る。開発用の build/ (Debug + テスト) とは別のディレクトリにしてある。
+#   初回の構成では nlohmann/json を取得する (cmake/deps.cmake、ネットワークが要る)。
+# - lib/Portus と lib/Lorica は git submodule。checkout 直後は `git submodule update --init` が要る。
+#   Excubitor の update 適用は ff の後に `git submodule sync --recursive` →
+#   `git submodule update --init --recursive` を実行する (excubitor src/update/steps.ts の
+#   syncSubmodules) が、start / restart 前の build では submodule を揃えない。手で pull した後は
+#   submodule を更新してから起動すること。
+# - Web UI は C++ 版に無い (JSON API・フック・/health だけ) ので frontend_url は持たない。
 services:
   - code: conflux
     name: Conflux (CDGD フロー作業場)
@@ -16,12 +35,11 @@ services:
     project_code: Cf
     component: backend
     port: 4350
-    # Web 入口 (loopback のみ。公開 URL は持たない)。
-    frontend_url: http://127.0.0.1:4350/
     repo: LUDIARS/Conflux
     runtime: node
     cwd: ${ARS_ROOT}/Conflux
-    command: node src/main.ts
+    command: bin/conflux
+    build_command: cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release -DCONFLUX_BUILD_TESTS=OFF && cmake --build build-release --config Release --parallel 4
     autostart: false
     restart_policy: "no"
     health:
@@ -31,7 +49,6 @@ services:
       grace_period_sec: 10
     log_path: ${ARS_ROOT}/logs/conflux
     env:
-      NODE_ENV: production
       CONFLUX_HOST: 127.0.0.1
       CONFLUX_PORT: "4350"
       # 永続データ。data/ は .gitignore 済み。

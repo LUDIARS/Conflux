@@ -16,10 +16,11 @@
 
 ## 実装
 
-`src/adoption-decisions/domain/{model,decision-rules}.ts`、`application/decision-use-cases.ts`。
-UI: プロジェクト画面の「合流」フォーム、正式ルール一覧、グラフの合流辺 (未統合は破線)。
+`src/adoption-decisions/domain/{model,decision-rules}.{hpp,cpp}`、`application/decision-use-cases.{hpp,cpp}`。
+UI: TS 版のプロジェクト画面の「合流」フォーム・正式ルール一覧・グラフの合流辺 (未統合は破線) は Web UI とともに廃止
+(C++ 版、[web-ui.md](web-ui.md))。判断の記録は `POST /api/projects/:code/decisions`。
 統合報告: `POST /api/hooks/integration` (Cc フック用共有トークン必須)。
-テスト: `tests/adoption-decisions/decision.test.ts`。
+テスト: `tests/adoption-decisions/decision.test.cpp`。
 
 ## 未決
 

@@ -6,7 +6,7 @@
   "membership": [
     { "pathPattern": "(^|/)src/cc-management-feed/(?:.*/)?[^/]+$" },
     { "pathPattern": "(^|/)tests/cc-management-feed/(?:.*/)?[^/]+$" },
-    { "pathPattern": "(^|/)src/adapters/cc/cc-management-events-gateway\\.ts$" },
+    { "pathPattern": "(^|/)src/adapters/cc/cc-management-events-gateway\\.(?:hpp|cpp)$" },
     { "pathPattern": "^spec/feature/cc-management-feed\\.md$" },
     { "pathPattern": "^spec/domains/cc-management-feed\\.domain\\.json$" }
   ],

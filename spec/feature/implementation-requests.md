@@ -21,8 +21,8 @@ Cf の作業依頼 (題名・改善内容・作業名・元コメント・宛先
 
 ## 実装
 
-`src/implementation-requests/domain/{model,request-rules}.ts`、`ports.ts`、`application/request-use-cases.ts`。
-Cc adapter: `src/adapters/cc/cc-spawn-gateway.ts`。テスト: `tests/implementation-requests/*.test.ts`。
+`src/implementation-requests/domain/{model,request-rules}.{hpp,cpp}`、`ports.hpp`、`application/request-use-cases.{hpp,cpp}`。
+Cc adapter: `src/adapters/cc/cc-spawn-gateway.{hpp,cpp}`。テスト: `tests/implementation-requests/*.test.cpp`。
 
 ## 未配備
 

@@ -46,7 +46,7 @@ Actio 参照 `actio:97a673b0-37fa-4712-911a-1e2ead26a936`（Gen5 Step 2、25a075
 - 亜流ごとに最新記録コミットの最新ビルドを対象とし、自動採否と同じ規則 (`collectAdoptionEvidence`) で有効な評価だけを数える。対象ビルドが試遊可能で、評価の build と commit が一致し、保存時尺度に収まること。各評価を保存時尺度で 0〜1 に正規化した平均を `averageScore` とする。
 - 有効な評価が 0 件の亜流と、平均が `min_score` 未満の亜流は出さない。平均の降順、同点は件数の降順、次に亜流 ID の昇順。
 - 応答 200 `{projectCode, projectName, limit, minScore, variants: [{variantId, variantSlug, variantTitle, tideId, tideSlug, tideTitle, tideStatus, targetCommit, buildId, averageScore, ratingCount, latestDecision?: {id, verdict, origin, decidedBy, reason, decidedAt}}]}`。`latestDecision` は人間の判断を優先する有効な最新判断 (`effectiveDecisions`)。閉じた潮流の亜流も `tideStatus: "closed"` として載せる。
-- Web UI は `/projects/:code/top-rated` で同じ一覧を表示し、プロジェクト画面の上部からリンクする。
+- TS 版の Web UI は `/projects/:code/top-rated` で同じ一覧を表示していた。C++ 版は Web UI を持たず (CF-WEB-001 廃止)、この API だけを提供する。
 
 ## 受け入れ契約
 

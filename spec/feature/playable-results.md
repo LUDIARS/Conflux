@@ -12,15 +12,15 @@
 - 同じ亜流・同じコミットのフロー契機は 1 件のビルド記録にまとまり、重複フックで再起動しない (C-12)。再実行は失敗/未接続の最新試行に対する人間の明示操作だけ。
 - フックイベントは連番で適用し、古い/重複イベントは無視、終端状態 (成功/失敗) から戻らない。対象の project/亜流/コミットが違うイベントは拒否。
 - 結果の完了は「対象版が成功し成果物がある」場合だけ。成功でも成果物が無ければ未完了。対象版が失敗したとき過去の成果物は「過去の版」として別表示し、最新成功と表示しない (C-11)。
-- デプロイは毎回 Cc で本人/役職を照会し、`managerRoles` に該当する場合だけ許可する。UI と API の両方で同じ判定 (C-13)。
+- デプロイは毎回 Cc で本人/役職を照会し、`managerRoles` に該当する場合だけ許可する。API (`POST /api/projects/:code/deployments`) で判定する (C-13。TS 版は Web UI のフォームも同じ判定を通していた)。
 - デプロイは確認入力 (成果物 id と環境の再入力) を必須とし、自動ビルド成功だけでは実行しない。結果不明を成功と表示しない。
 
 ## 実装
 
-`src/playable-results/domain/{model,build-requests,build-events,result-status,deploy-authorization}.ts`、
-`ports.ts`、`application/{build-use-cases,deploy-use-cases,flow-trigger}.ts`。
+`src/playable-results/domain/{model,build-requests,build-events,result-status,deploy-authorization}.{hpp,cpp}`、
+`ports.hpp`、`application/{build-use-cases,deploy-use-cases,flow-trigger}.{hpp,cpp}`。
 フック受信: `POST /api/hooks/build-events` (設定時は Bearer `CONFLUX_HOOK_TOKEN` 必須。未設定時、組織モードは 503、ソロモードは loopback のトークン無し要求だけ受け、それ以外は 503。[認証](../architecture/cc-integration.md#認証))。
-テスト: `tests/playable-results/*.test.ts`。
+テスト: `tests/playable-results/*.test.cpp`。
 
 ## 試遊結果の受信
 
