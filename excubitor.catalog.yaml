@@ -39,7 +39,7 @@ services:
     runtime: node
     cwd: ${ARS_ROOT}/Conflux
     command: bin/conflux
-    build_command: cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release -DCONFLUX_BUILD_TESTS=OFF && cmake --build build-release --config Release --parallel
+    build_command: cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release -DCONFLUX_BUILD_TESTS=OFF && cmake --build build-release --config Release --parallel 4
     autostart: false
     restart_policy: "no"
     health:

@@ -13,7 +13,7 @@ Ex HTTP control を使って、別途許可を得たうえで行う。
   `command` の先頭語を cwd → PATH の順で実行ファイルへ解決してそのまま spawn する「コマンド起動 runtime」
   (node / python) を借りている。ネイティブ用の runtime が Ex に入ったらそちらへ移す。`NODE_ENV` は設定しない。
 - ビルド: `build_command` に `cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release -DCONFLUX_BUILD_TESTS=OFF
-  && cmake --build build-release --config Release --parallel` を置く。Ex は手動 start / restart・自動再起動の前と
+  && cmake --build build-release --config Release --parallel 4` を置く。Ex は手動 start / restart・自動再起動の前と
   update 適用 (git ff の後) にこれを shell 経由で実行し、失敗したら起動しない。開発用の `build/` (Debug + テスト)
   とは別のディレクトリを使う。ビルドの前提 (CMake 3.24+、C++20 コンパイラ、OpenSSL 3 の開発ファイル) は
   [README](../../README.md#ビルドとテスト)。

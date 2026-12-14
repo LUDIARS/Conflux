@@ -49,12 +49,12 @@ Web UI (HTML ページ) は C++ 版には無い (2026-12-13 方針。[spec/featu
 ```sh
 git submodule update --init --recursive
 cmake -S . -B build                      # Debug + テスト (CONFLUX_BUILD_TESTS=ON が既定)
-cmake --build build --parallel           # bin/conflux と build/conflux_tests
+cmake --build build --parallel 4         # bin/conflux と build/conflux_tests
 ctest --test-dir build                   # doctest の全テスト (./build/conflux_tests を直接実行してもよい)
 
 # Excubitor の build_command と同じ Release ビルド (テスト無し)
 cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release -DCONFLUX_BUILD_TESTS=OFF
-cmake --build build-release --config Release --parallel
+cmake --build build-release --config Release --parallel 4
 ```
 
 警告を失敗にするときは `-DCONFLUX_WERROR=ON`。書き方の約束は
