@@ -28,3 +28,11 @@ endif()
 set(PORTUS_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(PORTUS_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 add_subdirectory(${CMAKE_SOURCE_DIR}/lib/Portus/cpp ${CMAKE_BINARY_DIR}/_portus EXCLUDE_FROM_ALL)
+
+# Portus 6eacf37 trips MSVC deprecation warnings (getenv / sscanf / u8path) that Lorica's
+# hardening turns into errors. Upstream fixed them in 05db79e, but that commit (and main up to
+# a3cf046) does not build on Linux. Until a Portus commit builds on both, silence exactly those
+# deprecations for the portus target only. Remove this when the pin moves past the fix.
+if(MSVC)
+  target_compile_definitions(portus PRIVATE _CRT_SECURE_NO_WARNINGS _SILENCE_CXX20_U8PATH_DEPRECATION_WARNING)
+endif()
