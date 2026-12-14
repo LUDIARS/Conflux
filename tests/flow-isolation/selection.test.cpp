@@ -1,17 +1,17 @@
 #include <doctest/doctest.h>
 
+#include "flow-isolation/application/selection-use-cases.hpp"
 #include "flow-isolation/domain/selection.hpp"
+#include "support/fixtures.hpp"
+#include "support/seed.hpp"
 
 using namespace conflux;
 using namespace conflux::flow_isolation;
 using evolution_streams::BranchNamingPolicy;
 using evolution_streams::MainlineNaming;
 
-// Skipped from selection.test.ts ("select use case"): "records an undeployed harness endpoint as
-// not_connected, never selected", "cuts from the variant's mainline, not the repository's main" and
-// "refuses to select for a record saved before the naming was settled" drive selectFlowForSession
-// (src/flow-isolation/application) against seeded stores and fake gateways. The domain parts they rely
-// on (baseBranch / workBranch of buildFlowSelection) are asserted below.
+// "cuts from the variant's mainline, not the repository's main" is run twice: through
+// selectFlowForSession as in TS, and against buildFlowSelection alone.
 
 namespace {
 
@@ -48,6 +48,36 @@ TEST_SUITE("flow selection") {
 }
 
 TEST_SUITE("select use case") {
+  TEST_CASE("records an undeployed harness endpoint as not_connected, never selected") {
+    auto [deps, gateways, db] = testing::testDeps();
+    const auto s = testing::seedProject(deps);
+    SessionSelectionInput input;
+    input.projectCode = "KD";
+    input.variantId = s.variant.id;
+    input.task = "faster";
+    input.sessionId = "sess-1";
+    const auto r = testing::unwrap(selectFlowForSession(deps, input));
+    CHECK(r.state == SelectionState::NotConnected);
+    REQUIRE_FALSE(gateways->calls.select.empty());
+    CHECK(gateways->calls.select[0].selection.baseBranch == "evolution/rush/combo/main");
+  }
+
+  TEST_CASE("cuts from the variant's mainline, not the repository's main") {
+    auto [deps, gateways, db] = testing::testDeps();
+    const auto s = testing::seedProject(deps);
+    SessionSelectionInput input;
+    input.projectCode = "KD";
+    input.variantId = s.variant.id;
+    input.task = "faster";
+    input.sessionId = "sess-1";
+    const auto r = selectFlowForSession(deps, input);
+    CHECK(r.ok());
+    REQUIRE_FALSE(gateways->calls.select.empty());
+    const auto& selection = gateways->calls.select[0].selection;
+    CHECK(selection.baseBranch == "evolution/rush/combo/main");
+    CHECK(selection.workBranch == "feature/rush/combo/faster");
+  }
+
   TEST_CASE("cuts from the variant's mainline, not the repository's main (selection built by the domain)") {
     const auto selection = unwrap(buildFlowSelection(policy, {"KD", "rush", "combo", "faster"}));
     CHECK(selection.baseBranch == "evolution/rush/combo/main");
@@ -62,5 +92,22 @@ TEST_SUITE("select use case") {
     const auto dirty = assessCheckout(policy, selection, {"main", true});
     CHECK(dirty.verdict == CheckoutVerdict::OutsideFlow);
     CHECK_FALSE(dirty.canSwitch);
+  }
+
+  TEST_CASE("refuses to select for a record saved before the naming was settled") {
+    auto [deps, gateways, db] = testing::testDeps();
+    const auto s = testing::seedProject(deps);
+    // Configuring a project now fills the naming in, so only an older record can still lack it.
+    auto older = s.workspace;
+    older.branchNaming.reset();
+    deps.workspaces->put(older);
+    SessionSelectionInput input;
+    input.projectCode = "KD";
+    input.variantId = s.variant.id;
+    input.task = "faster";
+    input.sessionId = "sess-1";
+    const auto r = selectFlowForSession(deps, input);
+    CHECK(testing::errorCode(r) == "branch_naming_undecided");
+    CHECK(gateways->calls.select.empty());
   }
 }

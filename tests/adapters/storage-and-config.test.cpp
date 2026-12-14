@@ -1,8 +1,16 @@
-// Port of the `config` part of storage-and-config.test.ts. The `json file database` cases
-// need the evolution-streams Tide record and are ported with the domain model.
+// Port of storage-and-config.test.ts.
 #include <doctest/doctest.h>
 
+#include <filesystem>
+#include <fstream>
+#include <regex>
+#include <sstream>
+
 #include "adapters/config/load-config.hpp"
+#include "adapters/storage/json-file-database.hpp"
+#include "evolution-streams/domain/model.hpp"
+#include "shared/record-store.hpp"
+#include "shared/runtime.hpp"
 
 using namespace conflux::adapters::config;
 
@@ -19,7 +27,58 @@ const Env BASE{{"CONFLUX_DATA_DIR", "data"},
                {"CONFLUX_CC_URL", "http://127.0.0.1:11111"},
                {"CONFLUX_CC_TIMEOUT_MS", "5000"}};
 
+/** `mkdtemp(join(tmpdir(), 'conflux-'))`, removed when the case ends (`rm(dir, { recursive, force })`). */
+struct TempDir {
+  std::filesystem::path path = std::filesystem::temp_directory_path() / ("conflux-" + conflux::UuidIds().next("t"));
+  TempDir() { std::filesystem::create_directories(path); }
+  ~TempDir() {
+    std::error_code ec;
+    std::filesystem::remove_all(path, ec);
+  }
+  TempDir(const TempDir&) = delete;
+  TempDir& operator=(const TempDir&) = delete;
+};
+
+conflux::evolution_streams::Tide tide() {
+  conflux::evolution_streams::Tide t;
+  t.id = "t1";
+  t.projectCode = "KD";
+  t.slug = "rush";
+  t.title = "速攻";
+  t.concept_ = "c";
+  t.createdAt = "2026-09-18T00:00:00.000Z";
+  return t;
+}
+
 }  // namespace
+
+TEST_SUITE("json file database") {
+  using conflux::adapters::JsonFileDatabase;
+  using conflux::adapters::STATE_FILE;
+  using conflux::evolution_streams::Tide;
+
+  TEST_CASE("persists records and reloads them per project") {
+    const TempDir dir;
+    const auto db = JsonFileDatabase::open(dir.path);
+    conflux::collection<Tide>(db, "tides")->put(tide());
+    const auto reopened = JsonFileDatabase::open(dir.path);
+    CHECK(conflux::collection<Tide>(reopened, "tides")->listByProject("KD") == std::vector<Tide>{tide()});
+    CHECK(conflux::collection<Tide>(reopened, "tides")->listByProject("Mp").empty());
+    std::ifstream in(dir.path / STATE_FILE, std::ios::binary);
+    std::stringstream text;
+    text << in.rdbuf();
+    CHECK(std::regex_search(text.str(), std::regex("\"version\": 1")));
+  }
+
+  TEST_CASE("refuses a state file of an unknown format instead of starting empty") {
+    const TempDir dir;
+    {
+      std::ofstream out(dir.path / STATE_FILE, std::ios::binary);
+      out << R"({"version":99,"collections":{}})";
+    }
+    CHECK_THROWS_WITH(JsonFileDatabase::open(dir.path), doctest::Contains("unsupported format"));
+  }
+}
 
 TEST_SUITE("config") {
   TEST_CASE("fails fast on missing required values") {

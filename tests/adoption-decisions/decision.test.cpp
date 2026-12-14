@@ -12,8 +12,8 @@ using namespace conflux::adoption_decisions;
 // loadProjectOverview (src/evolution-streams/application) over seeded stores. Those use-case paths
 // belong to the application-layer port. Ported here: every assertion on domain behaviour, driven
 // through the domain functions those use cases call (planDecision, applyIntegrationReport,
-// describeIntegration, officialLineage, projectFlowGraph). Skipped: the store seeding and the
-// overview read model itself.
+// describeIntegration, officialLineage, projectFlowGraph). The use-case-level cases, with the store
+// seeding and the overview read model, are in decision-use-cases.test.cpp.
 
 namespace {
 

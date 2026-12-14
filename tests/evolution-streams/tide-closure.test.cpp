@@ -1,5 +1,6 @@
 #include <doctest/doctest.h>
 
+#include "evolution-streams/application/proposal-intake.hpp"
 #include "evolution-streams/domain/model.hpp"
 #include "evolution-streams/domain/proposal-rules.hpp"
 #include "evolution-streams/domain/tide-closure.hpp"
@@ -8,8 +9,6 @@
 using namespace conflux;
 using namespace conflux::evolution_streams;
 
-// Skipped from tide-closure.test.ts: "does not count variants of a closed tide as active" exercises
-// countActiveVariants in src/evolution-streams/application/proposal-intake.ts (application layer).
 
 namespace {
 
@@ -104,5 +103,16 @@ TEST_SUITE("proposals against closed tides") {
     const auto result = unwrap(base(replay, {proposedVariant()}));
     REQUIRE(std::holds_alternative<ExistingProposal>(result));
     CHECK(std::get<ExistingProposal>(result).variant.id == proposedVariant().id);
+  }
+
+  TEST_CASE("does not count variants of a closed tide as active") {
+    Variant open = proposedVariant();
+    open.id = "variant-3";
+    open.tideId = "tide-open";
+    Tide openTide = legacyTide();
+    openTide.id = "tide-open";
+    openTide.slug = "open";
+    CHECK(countActiveVariants({proposedVariant(), open}, {}, {closed, openTide}) == 1);
+    CHECK(countActiveVariants({proposedVariant(), open}, {}, {legacyTide(), openTide}) == 2);
   }
 }
