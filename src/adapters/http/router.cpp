@@ -24,8 +24,8 @@ std::vector<std::string> split(std::string_view path) {
 
 }  // namespace
 
-Router& Router::add(std::string method, std::string_view pattern, RouteHandler handler) {
-  routes_.push_back(Route{std::move(method), split(pattern), std::move(handler)});
+Router& Router::add(std::string method, std::string_view pattern, RouteHandler handler, std::vector<std::string> queryKeys) {
+  routes_.push_back(Route{std::move(method), split(pattern), std::move(handler), std::move(queryKeys)});
   return *this;
 }
 
@@ -44,8 +44,19 @@ HttpResponse Router::handle(const HttpRequest& req) const {
       }
     }
     if (!params) continue;
+    // Only the declared query names reach the handler, each at most once.
+    std::vector<std::pair<std::string, std::string>> declared;
+    for (const auto& name : route.queryKeys) {
+      const auto values = req.query.getAll(name);
+      if (values.size() > 1) {
+        return jsonResponse(400, Json{{"error", "bad_request"}, {"message", "duplicate query parameter: " + name}});
+      }
+      if (!values.empty()) declared.emplace_back(name, values.front());
+    }
+    HttpRequest scoped = req;
+    scoped.query = UrlSearchParams(std::move(declared));
     try {
-      return route.handler(req, *params);
+      return route.handler(scoped, *params);
     } catch (const BadRequestError& error) {
       return jsonResponse(400, Json{{"error", "bad_request"}, {"message", error.what()}});
     }

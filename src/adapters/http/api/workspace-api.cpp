@@ -189,7 +189,7 @@ void registerWorkspaceApi(Router& router, const AppDeps& deps) {
   });
   router.add("GET", "/api/projects/:code/overview", [deps](const HttpRequest& req, const RouteParams& p) {
     return resultResponse(evolution_streams::loadProjectOverview(deps, p.at("code"), req.query.get("variant")));
-  });
+  }, {"variant"});
 }
 
 }  // namespace conflux::adapters::http

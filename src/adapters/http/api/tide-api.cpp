@@ -50,7 +50,7 @@ void registerTideApi(Router& router, const AppDeps& deps) {
     const auto query = adoption_decisions::parseTopRatedQuery(req.query.get("limit"), req.query.get("min_score"));
     if (!query.ok()) return resultResponse(query);
     return resultResponse(adoption_decisions::loadTopRatedVariants(deps, params.at("code"), query.value()));
-  });
+  }, {"limit", "min_score"});
 }
 
 }  // namespace conflux::adapters::http

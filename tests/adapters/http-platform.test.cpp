@@ -71,6 +71,25 @@ TEST_SUITE("router") {
     CHECK_THROWS_AS(router.handle(req("GET", "/projects/%E0%A4%A/variants/v")), UriError);
     CHECK_THROWS_AS(router.handle(req("GET", "/projects/%C0%80/variants/v")), UriError);
   }
+
+  TEST_CASE("query names are opt-in per route; a declared name given twice is a 400") {
+    Router router;
+    auto seen = [](const HttpRequest& r, const RouteParams&) {
+      Json q = Json::array();
+      for (const auto& [k, v] : r.query.entries()) q.push_back(Json::array({k, v}));
+      return jsonResponse(200, q);
+    };
+    router.add("GET", "/declared", seen, {"limit", "min_score"});
+    router.add("GET", "/none", seen);
+    CHECK(router.handle(req("GET", "/declared?min_score=3&x=1&limit=2")).body == R"([["limit","2"],["min_score","3"]])");
+    CHECK(router.handle(req("GET", "/declared")).body == "[]");
+    CHECK(router.handle(req("GET", "/none?limit=2")).body == "[]");
+    const auto dup = router.handle(req("GET", "/declared?limit=1&limit=2"));
+    CHECK(dup.status == 400);
+    CHECK(dup.body == R"({"error":"bad_request","message":"duplicate query parameter: limit"})");
+    // Repeats of an undeclared name are not the route's concern.
+    CHECK(router.handle(req("GET", "/declared?x=1&x=2")).status == 200);
+  }
 }
 
 TEST_SUITE("request target and query") {

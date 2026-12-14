@@ -14,6 +14,13 @@ TS 版は `33434b2` を最後にリポジトリから削除した。TS 版との
   - **Portus** (`lib/Portus/cpp`、`portus::portus`): HTTP/1.1 サーバ (待受) と Cc 呼び出しの HTTP(S) クライアント
     (`portus::fetch`)。OpenSSL 3.x の開発ファイルが要る。業務の経路表・要求解析は Conflux 自身の
     transport 中立な router が持ち、Portus は受け渡しだけをする (TS 版の 404/405・クエリ解釈を保つため)。
+  - クエリは経路ごとの宣言制 (2026-12-14 方針。Portus に生の要求行を足す代わりの安全側の設計):
+    `Router::add(method, pattern, handler, queryKeys)` で宣言した名前だけがハンドラに届く (いま宣言があるのは
+    `GET .../variants/top-rated` の `limit`・`min_score` と `GET .../overview` の `variant` だけ)。宣言した名前が
+    2 回以上来たら推測せず 400 `bad_request` (`duplicate query parameter: <名前>`)。Portus はボディを
+    クエリと同じオブジェクトに混ぜるので、POST / PUT / PATCH / DELETE ではクエリを一切使わない。
+    Portus 経由では同名の繰り返しは Conflux に届く前に後勝ちで 1 つにまとめられる (重複検査は transport 中立の
+    Router の層で効く)。
   - **Lorica** (`lib/Lorica`): `lorica_harden_target` で全ターゲットを堅牢化する。
   - Portus は main に追従する (`.gitmodules` の `branch = main`。`git submodule update --remote lib/Portus` で上げる。
     2026-12-14 方針で固定を外した)。main の `a3cf046` まで `src/log/sink.cpp` の Augur の include が

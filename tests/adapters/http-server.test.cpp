@@ -60,8 +60,8 @@ Router testRouter(const config::ConfluxConfig& config) {
                                   {"remoteAddress", req.remoteAddress ? Json(*req.remoteAddress) : Json(nullptr)},
                                   {"accept", req.header("accept") ? Json(*req.header("accept")) : Json(nullptr)}});
   };
-  router.add("GET", "/echo/:rest", echo);
-  router.add("POST", "/echo/:rest", echo);
+  router.add("GET", "/echo/:rest", echo, {"x", "y", "z", "w", "p", "e", "a", "b"});
+  router.add("POST", "/echo/:rest", echo, {"q", "name"});
   router.add("PUT", "/echo/:rest", echo);
   router.add("GET", "/boom", [](const HttpRequest&, const RouteParams&) -> HttpResponse { throw std::runtime_error("kaboom"); });
   router.add("GET", "/bad-header", [](const HttpRequest&, const RouteParams&) {
@@ -164,14 +164,20 @@ TEST_SUITE("http server (Portus)") {
     CHECK(bodyJson(roundTrip(f.port, request("GET", "/x/../echo/./q")))["path"] == "/echo/q");
   }
 
-  TEST_CASE("known query losses through Portus: duplicate names keep the last value, body names are dropped") {
+  TEST_CASE("query through Portus: a repeated name keeps the last value; methods with a body get no query") {
     Fixture f;
+    // Portus collapses repeats before Conflux sees them (node: a=1, b=2, a=3), so the Router's
+    // duplicate check cannot fire on this path.
     const Json dup = bodyJson(roundTrip(f.port, request("GET", "/echo/x?a=1&b=2&a=3")));
-    CHECK(dup["query"] == Json::array({Json::array({"a", "3"}), Json::array({"b", "2"})}));  // node: a=1, b=2, a=3
+    CHECK(dup["query"] == Json::array({Json::array({"a", "3"}), Json::array({"b", "2"})}));
+    // Undeclared names never reach the handler.
+    CHECK(bodyJson(roundTrip(f.port, request("GET", "/echo/x?a=1&secret=2")))["query"] == Json::array({Json::array({"a", "1"})}));
+    // Portus merges the body into its query object, so on POST the query is not used at all,
+    // even for names the route declares.
     const auto post = roundTrip(f.port, request("POST", "/echo/x?q=1&name=fromQuery", "Host: " + HOST + "\r\nContent-Type: application/json\r\n",
                                                R"({"name":"fromBody","n":2})"));
     REQUIRE(post.status == 200);
-    CHECK(bodyJson(post)["query"] == Json::array({Json::array({"q", "1"})}));
+    CHECK(bodyJson(post)["query"] == Json::array());
     CHECK(bodyJson(post)["body"] == R"({"name":"fromBody","n":2})");
   }
 

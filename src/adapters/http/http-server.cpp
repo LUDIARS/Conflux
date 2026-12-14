@@ -18,7 +18,7 @@ namespace conflux::adapters::http {
 
 /*
  * PORTUS_LIMITS — how Portus' HttpServer is bent into a plain request pipe, and what it still
- * decides on its own (pinned Portus 6eacf37):
+ * decides on its own (Portus main):
  *
  * - Portus routes before any middleware and answers an unmatched request with a text 404, so a
  *   catch-all route `/{conflux_segment_0}/.../{conflux_segment_N-1}` is registered for every
@@ -56,22 +56,23 @@ std::vector<portus::RouteDef> catchAllRoutes(const portus::Handler& handler) {
 }
 
 /**
- * Rebuilds `url.searchParams` from Portus' parsed query object. Exact for ordinary queries
- * (`+` and %XX decoded, invalid UTF-8 → U+FFFD, first-occurrence order, `a` == `a=`). Lost:
- * - duplicate names keep only the LAST value (URLSearchParams#get returned the first);
- * - names `__proto__`, `constructor`, `prototype` and the catch-all names `conflux_segment_N` are dropped;
- * - on POST / PUT / PATCH / DELETE, Portus merged the body (JSON object or form) into the same
- *   object, so every name the body also defines is dropped (its value there is the body's);
- * - a raw '#' after the '?' (never sent by browsers) stays in the value instead of starting a fragment.
+ * Rebuilds `url.searchParams` from Portus' parsed query object, for GET / HEAD only.
+ * Portus merges the body (JSON object or form) of POST / PUT / PATCH / DELETE into the same
+ * object, so on those methods the query is not trusted at all and is passed on empty; no route
+ * declares a query name for them (Router: query names are opt-in per route). On GET / HEAD Portus
+ * keeps no body, so the object is the URL query plus the catch-all path variables, which are dropped.
+ * Exact for ordinary queries (`+` and %XX decoded, invalid UTF-8 → U+FFFD, first-occurrence order,
+ * `a` == `a=`). Lost: a repeated name keeps only its LAST value (Portus collapses it before
+ * Conflux sees it, so the Router's duplicate check cannot fire here); names `__proto__`,
+ * `constructor`, `prototype` are dropped; a raw '#' after the '?' stays in the value.
  */
 UrlSearchParams queryOf(const portus::RequestContext& ctx) {
+  if (ctx.method != "GET" && ctx.method != "HEAD") return UrlSearchParams();
   // `/a#x?b=1`: the '?' is inside the fragment, so URL has no query.
   if (ctx.path.find('#') != std::string::npos) return UrlSearchParams();
-  portus::Json bodyKeys = portus::Json::object();
-  if (!ctx.body.empty()) portus::merge_body(bodyKeys, ctx.body, ctx.params);
   std::vector<std::pair<std::string, std::string>> pairs;
   for (const auto& [name, value] : ctx.query.members()) {
-    if (ctx.params.find(name) || bodyKeys.find(name) || !value.is_string()) continue;
+    if (ctx.params.find(name) || !value.is_string()) continue;
     pairs.emplace_back(decodeUtf8Lossy(name), decodeUtf8Lossy(value.as_string()));
   }
   return UrlSearchParams(std::move(pairs));
