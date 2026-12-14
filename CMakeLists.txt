@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.24)
 project(conflux LANGUAGES CXX)
 
 # Conflux (Cf) — CDGD flow workspace. C++20, built with CMake.
-# LUDIARS libraries are git submodules pinned in lib/ (cmake/ludiars.cmake):
+# LUDIARS libraries are git submodules in lib/ (cmake/ludiars.cmake):
 #   Portus (C++ edition) — HTTP/1.1 server and the HTTP(S) client used for Cc,
 #   Lorica — target hardening.
 # Third-party code is header-only and fetched pinned by sha256 (cmake/deps.cmake):

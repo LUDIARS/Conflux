@@ -4,3 +4,4 @@
 [submodule "lib/Portus"]
 	path = lib/Portus
 	url = https://github.com/LUDIARS/Portus.git
+	branch = main

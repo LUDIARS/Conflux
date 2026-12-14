@@ -9,14 +9,18 @@ TS 版は `33434b2` を最後にリポジトリから削除した。TS 版との
 
 - CMake 3.24+ / C++20。`git submodule update --init` の後
   `cmake -S . -B build && cmake --build build && ctest --test-dir build`。実行ファイルは `bin/conflux`。
-- LUDIARS のライブラリはサービスで必要な分だけ使う (2026-12-13 方針)。git submodule で版を固定する
+- LUDIARS のライブラリはサービスで必要な分だけ使う (2026-12-13 方針)。git submodule で取り込む
   ([cmake/ludiars.cmake](../../cmake/ludiars.cmake)):
   - **Portus** (`lib/Portus/cpp`、`portus::portus`): HTTP/1.1 サーバ (待受) と Cc 呼び出しの HTTP(S) クライアント
     (`portus::fetch`)。OpenSSL 3.x の開発ファイルが要る。業務の経路表・要求解析は Conflux 自身の
     transport 中立な router が持ち、Portus は受け渡しだけをする (TS 版の 404/405・クエリ解釈を保つため)。
   - **Lorica** (`lib/Lorica`): `lorica_harden_target` で全ターゲットを堅牢化する。
-  - Portus は `6eacf37` に固定。それより後の `05db79e` は Linux でビルドできない
-    (`src/log/sink.cpp` の Augur 注入の include が `#ifdef _WIN32` の内側にある) ため、上流が直るまで上げない。
+  - Portus は main に追従する (`.gitmodules` の `branch = main`。`git submodule update --remote lib/Portus` で上げる。
+    2026-12-14 方針で固定を外した)。main の `a3cf046` まで `src/log/sink.cpp` の Augur の include が
+    `#ifdef _WIN32` の内側にあり Linux でビルドできないので、その形のままのときだけ
+    [cmake/ludiars.cmake](../../cmake/ludiars.cmake) がこの 1 ファイルに 2 つのヘッダを強制 include する
+    (上流 PR #6 が入れば自動で効かなくなる)。
+  - Windows では Portus も OpenSSL が必須 (2026-12-14 方針: OpenSSL なしの Windows 対応はしない)。
 - サードパーティはヘッダのみの 2 つを sha256 固定で取得する ([cmake/deps.cmake](../../cmake/deps.cmake)):
   nlohmann/json 3.12.0 (状態文書と API の JSON、型付きの変換)、doctest 2.4.12 (テストのみ)。
   オフラインでは `-DCONFLUX_THIRDPARTY_DIR=<dir>` に同じ 2 ファイルを置く。

@@ -29,10 +29,14 @@ set(PORTUS_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(PORTUS_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 add_subdirectory(${CMAKE_SOURCE_DIR}/lib/Portus/cpp ${CMAKE_BINARY_DIR}/_portus EXCLUDE_FROM_ALL)
 
-# Portus 6eacf37 trips MSVC deprecation warnings (getenv / sscanf / u8path) that Lorica's
-# hardening turns into errors. Upstream fixed them in 05db79e, but that commit (and main up to
-# a3cf046) does not build on Linux. Until a Portus commit builds on both, silence exactly those
-# deprecations for the portus target only. Remove this when the pin moves past the fix.
-if(MSVC)
-  target_compile_definitions(portus PRIVATE _CRT_SECURE_NO_WARNINGS _SILENCE_CXX20_U8PATH_DEPRECATION_WARNING)
+# Portus follows its main branch (.gitmodules: branch = main). Portus a3cf046 and earlier put the
+# Augur includes of cpp/src/log/sink.cpp inside `#ifdef _WIN32`, so off Windows the contract
+# wrapper in that file names ::augur without a declaration (fixed upstream in Portus PR #6).
+# While the checked-out sink.cpp still has that shape, force the two headers into that one file.
+# The check reads the source, so this turns itself off once the submodule moves past the fix.
+set(_cf_portus_sink ${CMAKE_SOURCE_DIR}/lib/Portus/cpp/src/log/sink.cpp)
+file(READ ${_cf_portus_sink} _cf_sink_src)
+if(NOT WIN32 AND _cf_sink_src MATCHES "#ifdef _WIN32\n#include <share\.h>\n#include \"augur/contract_runtime\.hpp\"")
+  set_source_files_properties(${_cf_portus_sink} TARGET_DIRECTORY portus PROPERTIES COMPILE_OPTIONS
+    "--include=${CMAKE_SOURCE_DIR}/lib/Portus/cpp/src/paging/augur/contract_runtime.hpp;--include=${CMAKE_SOURCE_DIR}/lib/Portus/cpp/src/log/utf8_path.contract.hpp")
 endif()
